@@ -1,5 +1,5 @@
 // Invio risposte via email con FormSubmit (https://formsubmit.co)
-var EMAIL = 'ciceri.luca@proton.me';
+var EMAIL = 'ciceri.matteo@proton.me';
 
 // Manda un file come allegato email. Dopo l'invio si torna alla pagina con ?inviato=1
 function inviaPerEmail(file, oggetto, nome) {
