@@ -3,21 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cicla barzellette - Giochi Flash</title>
+  <title>Cicla - Giochi Flash</title>
   <style>
     body { font-family: sans-serif; margin: 0; padding: 16px; text-align: center; }
     .torna { text-align: left; }
     .torna a { color: blue; }
-    #conta { color: #888; margin-top: 24px; }
-    #testo { font-size: 32px; white-space: pre-wrap; max-width: 900px; margin: 40px auto; line-height: 1.4; }
-    #nome { font-size: 24px; font-style: italic; min-height: 44px; margin-bottom: 32px; }
+    #titolo { font-size: 22px; color: #555; margin: 0; }
+    #conta { color: #888; margin-top: 8px; }
+    #foto { max-width: 90%; max-height: 45vh; display: block; margin: 16px auto 0; }
+    #testo { font-size: 32px; white-space: pre-wrap; max-width: 900px; margin: 30px auto; line-height: 1.4; }
+    #testo img { max-width: 90%; max-height: 65vh; border: 2px solid #333; background: #fff; }
+    #nome { font-size: 24px; font-style: italic; min-height: 44px; margin-bottom: 24px; }
     button { font-size: 20px; padding: 10px 20px; margin: 4px; cursor: pointer; }
+    .nascosto { display: none !important; }
   </style>
 </head>
 <body>
-  <p class="torna"><a href="risultati.html">&larr; Risultati</a></p>
+  <p class="torna"><a href="risultati2.html">&larr; Risultati</a></p>
 
+  <p id="titolo"></p>
   <div id="conta"></div>
+  <img id="foto" class="nascosto" alt="">
   <div id="testo">Carico...</div>
   <div id="nome"></div>
   <div>
@@ -26,29 +32,55 @@
   </div>
 
   <script>
-    // Una barzelletta per volta, in ordine casuale. L'autore si vede premendo "Chi è?".
+    // Una risposta per volta, in ordine casuale. L'autore si vede premendo "Chi è?".
+    // Uso: cicla.html?g=barzellette | disegni | didascalie
+    var GIOCHI = {
+      barzellette: { titolo: 'Barzellette', file: 'barzellette.json', tipo: 'testo' },
+      disegni:     { titolo: 'Disegni',     file: 'disegni.json',     tipo: 'immagine', cartella: 'Disegni' },
+      didascalie:  { titolo: 'Didascalie',  file: 'didascalie.json',  tipo: 'testo', foto: true }
+    };
+    var g = GIOCHI[new URLSearchParams(location.search).get('g')] || GIOCHI.barzellette;
     var lista = [], pos = 0;
     var $ = function (id) { return document.getElementById(id); };
 
-    fetch('barzellette.json', { cache: 'no-cache' })
+    $('titolo').textContent = g.titolo;
+    document.title = 'Cicla ' + g.titolo.toLowerCase() + ' - Giochi Flash';
+
+    // Per le didascalie: la foto della settimana resta fissa sopra
+    if (g.foto) {
+      fetch('settimana.json', { cache: 'no-cache' })
+        .then(function (r) { return r.json(); })
+        .then(function (s) { if (s.didascalia) { $('foto').src = s.didascalia; $('foto').className = ''; } })
+        .catch(function () {});
+    }
+
+    fetch(g.file, { cache: 'no-cache' })
       .then(function (r) { return r.json(); })
       .then(function (dati) {
-        lista = Object.keys(dati).map(function (n) { return { nome: n, testo: dati[n] }; });
+        lista = Object.keys(dati).map(function (n) { return { nome: n, valore: dati[n] }; });
         for (var i = lista.length - 1; i > 0; i--) {          // mescola
           var j = Math.floor(Math.random() * (i + 1)), t = lista[i];
           lista[i] = lista[j]; lista[j] = t;
         }
-        if (!lista.length) { $('testo').textContent = 'Ancora nessuna barzelletta.'; return; }
+        if (!lista.length) { $('testo').textContent = 'Ancora niente.'; return; }
         mostra();
       })
-      .catch(function () { $('testo').textContent = 'Non riesco a leggere barzellette.json.'; });
+      .catch(function () { $('testo').textContent = 'Non riesco a leggere ' + g.file + '.'; });
 
     function mostra() {
-      var b = lista[pos];
+      var r = lista[pos];
       $('conta').textContent = (pos + 1) + ' / ' + lista.length;
-      $('testo').textContent = b.testo;
+      if (g.tipo === 'immagine') {
+        var p = r.valore.indexOf('/') < 0 ? g.cartella + '/' + r.valore : r.valore;
+        $('testo').innerHTML = '';
+        var img = document.createElement('img');
+        img.src = p;
+        $('testo').appendChild(img);
+      } else {
+        $('testo').textContent = r.valore;
+      }
       $('nome').innerHTML = '<button id="chiE">Chi è?</button>';
-      $('chiE').onclick = function () { $('nome').textContent = '— ' + b.nome; };
+      $('chiE').onclick = function () { $('nome').textContent = '— ' + r.nome; };
     }
     function vai(d) {
       if (!lista.length) return;

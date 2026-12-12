@@ -5,23 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Risultati (admin) - Giochi Flash</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .disegno { max-width: 260px; border: 1px solid #ccc; display: block; }
+    #fotoDidascalia { max-width: 100%; max-height: 300px; display: block; margin-bottom: 12px; }
+  </style>
 </head>
 <body>
   <p><a href="index.html">&larr; Tutti i giochi</a></p>
   <h1>Risultati (admin)</h1>
 
+  <p><label><input type="checkbox" id="mostraTutte"> Mostra le risposte (barzellette, disegni, didascalie)</label></p>
+
   <h2>Barzellette</h2>
-  <p>
-    <label><input type="checkbox" id="mostraTutte"> Mostra il testo delle barzellette</label>
-    &nbsp; <a href="cicla.html"><button>▶ Cicla barzellette</button></a>
-  </p>
+  <p><a href="cicla.html?g=barzellette"><button>▶ Cicla barzellette</button></a></p>
   <div id="barzellette">Carico...</div>
 
   <h2>Freestyle</h2>
   <div id="audio">Carico...</div>
 
+  <h2>Disegni</h2>
+  <p><a href="cicla.html?g=disegni"><button>▶ Cicla disegni</button></a></p>
+  <div id="disegni">Carico...</div>
+
+  <h2>Didascalie</h2>
+  <p><a href="cicla.html?g=didascalie"><button>▶ Cicla didascalie</button></a></p>
+  <img id="fotoDidascalia" alt="">
+  <div id="didascalie">Carico...</div>
+
   <script>
-    // I risultati stanno in barzellette.json e audio.json:  { "Nome": "barzelletta" }  /  { "Nome": "Musiche/file.mp3" }
+    // Risultati: barzellette.json, audio.json, disegni.json, didascalie.json  →  { "Nome": "testo o percorso" }
     function carica(file, idBox, mostra) {
       var box = document.getElementById(idBox);
       fetch(file, { cache: 'no-cache' })
@@ -45,34 +57,52 @@
           box.textContent = 'Non riesco a leggere ' + file + ' (' + e.message + '). Controlla che sia JSON valido.';
         });
     }
+    function percorso(p, cartella) { return p.indexOf('/') < 0 ? cartella + '/' + p : p; }
 
-    // Il testo parte nascosto; il toggle lo mostra/nasconde per tutti
+    // Le risposte partono nascoste; il toggle le mostra/nasconde tutte (i freestyle restano sempre ascoltabili)
     var toggle = document.getElementById('mostraTutte');
     toggle.checked = false;
-    function aggiornaToggle() {
-      document.querySelectorAll('#barzellette .testo').forEach(function (p) {
-        p.style.display = toggle.checked ? '' : 'none';
-      });
+    function nascondibile(el) {
+      el.classList.add('nascondibile');
+      el.style.display = toggle.checked ? '' : 'none';
+      return el;
     }
-    toggle.onchange = aggiornaToggle;
+    toggle.onchange = function () {
+      document.querySelectorAll('.nascondibile').forEach(function (el) {
+        el.style.display = toggle.checked ? '' : 'none';
+      });
+    };
 
-    carica('barzellette.json', 'barzellette', function (testo) {
+    function testo(t) {
       var p = document.createElement('p');
       p.className = 'testo';
-      p.textContent = testo;
-      p.style.display = toggle.checked ? '' : 'none';
-      return p;
-    });
+      p.textContent = t;
+      return nascondibile(p);
+    }
 
-    carica('audio.json', 'audio', function (percorso) {
-      // va bene sia "Musiche/file.mp3" sia solo "file.mp3"
-      if (percorso.indexOf('/') < 0) percorso = 'Musiche/' + percorso;
+    carica('barzellette.json', 'barzellette', testo);
+    carica('didascalie.json', 'didascalie', testo);
+
+    carica('audio.json', 'audio', function (p) {
       var a = document.createElement('audio');
       a.controls = true;
       a.preload = 'none';
-      a.src = percorso;
+      a.src = percorso(p, 'Musiche');
       return a;
     });
+
+    carica('disegni.json', 'disegni', function (p) {
+      var img = document.createElement('img');
+      img.className = 'disegno';
+      img.loading = 'lazy';
+      img.src = percorso(p, 'Disegni');
+      return nascondibile(img);
+    });
+
+    fetch('settimana.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (s) { if (s.didascalia) document.getElementById('fotoDidascalia').src = s.didascalia; })
+      .catch(function () {});
   </script>
 
   <hr>

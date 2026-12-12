@@ -8,13 +8,45 @@ Sito statico con giochi al volo. Ogni gioco ha la sua pagina.
 3. Dopo un minuto il sito è su `https://TUONOME.github.io/NOMEREPO/`.
 
 ## Risposte via email
-Le risposte arrivano a ciceri.luca@proton.me tramite FormSubmit (gratis): barzellette come .txt, freestyle come .mp3.
+Le risposte arrivano a ciceri.luca@proton.me tramite FormSubmit (gratis): barzellette e didascalie come .txt, freestyle come .mp3, disegni come .png.
 - **Primo invio**: FormSubmit manda un'email di attivazione. Clicca il link, altrimenti non arriva niente.
 - Dopo l'attivazione FormSubmit ti dà un codice al posto dell'email: mettilo in `invio.js` (`var EMAIL = 'il-codice';`) così l'indirizzo non è visibile nel sito.
 
-## Pagina Risultati
-`risultati.html` si aggiorna a mano: copia un blocco `<section>` (le istruzioni sono nel file).
-Gli mp3 dei freestyle vanno nella cartella `Risposte/`.
+## Giochi
+| Gioco | Pagina | Punti | Arriva via email come |
+|---|---|---|---|
+| Barzelletta | barzelletta.html | 2 | .txt |
+| Freestyle | freestyle.html | 5 | .mp3 |
+| Disegno lampo | disegno.html | 3 | .png |
+| Didascalia | didascalia.html | 2 | .txt |
+
+I punti si cambiano nel testo di ogni pagina (e in index.html).
+
+## Ogni settimana: settimana.json
+```json
+{
+  "disegno": "un gatto in vacanza",
+  "didascalia": "Didascalia/foto.jpg"
+}
+```
+- `disegno`: il tema del disegno lampo.
+- `didascalia`: la foto da commentare (mettila nella cartella `Didascalia/`).
+
+## Risultati
+Quattro file JSON, tutti nel formato `{ "Nome": "..." }`:
+- `barzellette.json` → testo della barzelletta
+- `audio.json` → `Musiche/freestyle_Nome.mp3` (mp3 nella cartella `Musiche/`)
+- `disegni.json` → `Disegni/disegno_Nome.png` (png nella cartella `Disegni/`)
+- `didascalie.json` → testo della didascalia
+
+Se scrivi solo il nome del file, la cartella giusta viene aggiunta da sola.
+Ogni nome una volta sola per file; virgola dopo ogni riga tranne l'ultima; a capo come `
+`.
+
+Pagine:
+- `risultati.html` (pubblica, da proiettare): solo i nomi + QR dei quattro giochi.
+- `risultati2.html` (admin, non linkata): toggle per mostrare le risposte, player dei freestyle, pulsanti "Cicla".
+- `cicla.html?g=barzellette` / `?g=disegni` / `?g=didascalie`: una risposta per volta, autore nascosto finché non premi "Chi è?".
 
 ## Immagini in home
 Metti le foto nella cartella `Immagini/` (jpg, png, gif, webp): la home le fa girare in cima, una ogni 3 secondi.
@@ -24,6 +56,6 @@ Su GitHub Pages le trova da sola (repo pubblico). Se non funziona, scrivi i nomi
 Metti un file `base.mp3` nella cartella principale. Se non c'è, la pagina genera da sola una base boom-bap semplice.
 
 ## Aggiungere un gioco
-Copia `barzelletta.html`, cambia testo e punti, e aggiungi il link in `index.html`.
+Copia `barzelletta.html`, cambia testo e punti, e aggiungi il link in `index.html` (e il QR in `risultati.html`).
 
 Nota: il microfono funziona solo su https (GitHub Pages va bene) o in locale con un piccolo server, non aprendo il file con doppio clic.

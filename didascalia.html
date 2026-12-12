@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Didascalia - Giochi Flash</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="invio.js"></script>
+  <style>
+    #foto { width: 100%; display: block; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">&larr; Tutti i giochi</a></p>
+  <h1>Didascalia</h1>
+  <p>Scrivi la didascalia più divertente per questa foto.</p>
+  <p class="premio">Domenica, la miglior didascalia verrà premiata di 2 punti.</p>
+
+  <img id="foto" alt="La foto della settimana">
+  <p id="nofoto" class="nascosto">Questa settimana non c'è ancora una foto.</p>
+
+  <p><label>Il tuo nome<br><input id="nome"></label></p>
+  <p><label>La didascalia<br><textarea id="testo" style="height: 80px;"></textarea></label></p>
+
+  <button id="manda">Manda</button>
+  <p id="msg"></p>
+
+  <script>
+    var foto = '';
+    fetch('settimana.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (s) {
+        if (!s.didascalia) throw 0;
+        foto = s.didascalia;
+        document.getElementById('foto').src = foto;
+      })
+      .catch(function () {
+        document.getElementById('foto').className = 'nascosto';
+        document.getElementById('nofoto').className = '';
+      });
+
+    document.getElementById('manda').onclick = function () {
+      var nome = document.getElementById('nome').value.trim() || 'Anonimo';
+      var testo = document.getElementById('testo').value.trim();
+      if (!testo) { alert('Scrivi prima la didascalia!'); return; }
+
+      var contenuto = 'Didascalia di ' + nome + '\nFoto: ' + foto + '\n\n' + testo + '\n';
+      var nomeFile = 'didascalia_' + nome.replace(/[^\w-]+/g, '_') + '.txt';
+      var file = new File([contenuto], nomeFile, { type: 'text/plain' });
+
+      var msg = document.getElementById('msg');
+      inviaPerEmail(file, 'Didascalia di ' + nome, nome).catch(function () {
+        msg.className = '';
+        msg.textContent = '❌ Invio non riuscito, controlla la connessione e riprova.';
+      });
+      msg.className = 'ok';
+      msg.textContent = '✅ Inviata! Domenica si vota.';
+      document.getElementById('testo').value = '';
+    };
+  </script>
+
+  <hr>
+  <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
+  Le risposte vengono inoltrate da <a href="https://formsubmit.co">FormSubmit</a> (non le conserva) e arrivano
+  solo nella casella email degli organizzatori, su Proton. Il sito è ospitato su GitHub Pages.</p>
+</body>
+</html>

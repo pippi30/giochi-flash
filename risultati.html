@@ -8,15 +8,15 @@
   <script src="qrcode.js"></script>
   <style>
     /* Pagina pensata per essere proiettata: tutto grande */
-    body { max-width: 1100px; font-size: 22px; }
-    .colonne { display: flex; gap: 40px; flex-wrap: wrap; }
-    .colonne > div { flex: 1; min-width: 260px; }
-    h2 { font-size: 34px; margin-bottom: 12px; }
+    body { max-width: 1300px; font-size: 22px; margin-top: 24px; }
+    .colonne { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+    @media (max-width: 900px) { .colonne { grid-template-columns: repeat(2, 1fr); } }
+    h2 { font-size: 30px; margin: 0 0 12px; }
     .risposta p { margin: 6px 0; }
-    .qr-riga { display: flex; justify-content: center; gap: 80px; flex-wrap: wrap; margin: 40px 0 20px; text-align: center; }
-    .qr-box { font-size: 28px; font-weight: bold; }
+    .qr-riga { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; margin: 40px 0 20px; text-align: center; }
+    .qr-box { font-size: 24px; font-weight: bold; }
     .qr { background: #fff; padding: 16px; display: inline-block; margin-top: 12px; }
-    .qr svg { width: 260px; height: 260px; display: block; }
+    .qr svg { width: 220px; height: 220px; display: block; }
   </style>
 </head>
 <body>
@@ -29,15 +29,25 @@
       <h2>Freestyle</h2>
       <div id="audio">Carico...</div>
     </div>
+    <div>
+      <h2>Disegni</h2>
+      <div id="disegni">Carico...</div>
+    </div>
+    <div>
+      <h2>Didascalie</h2>
+      <div id="didascalie">Carico...</div>
+    </div>
   </div>
 
   <div class="qr-riga">
     <div class="qr-box">😂 Manda una barzelletta<br><div class="qr" id="qrBarzelletta"></div></div>
     <div class="qr-box">🎤 Fai un freestyle<br><div class="qr" id="qrFreestyle"></div></div>
+    <div class="qr-box">🎨 Disegno lampo<br><div class="qr" id="qrDisegno"></div></div>
+    <div class="qr-box">🖼️ Didascalia<br><div class="qr" id="qrDidascalia"></div></div>
   </div>
 
   <script>
-    // I risultati stanno in barzellette.json e audio.json:  { "Nome": "barzelletta" }  /  { "Nome": "Musiche/file.mp3" }
+    // Mostra solo i nomi di chi ha partecipato, letti da barzellette.json, audio.json, disegni.json, didascalie.json
     function carica(file, idBox) {
       var box = document.getElementById(idBox);
       fetch(file, { cache: 'no-cache' })
@@ -64,6 +74,8 @@
 
     carica('barzellette.json', 'barzellette');
     carica('audio.json', 'audio');
+    carica('disegni.json', 'disegni');
+    carica('didascalie.json', 'didascalie');
 
     // QR verso le pagine dei giochi (l'indirizzo si calcola da quello di questa pagina)
     var base = location.href.split(/[?#]/)[0].replace(/[^\/]*$/, '');
@@ -77,6 +89,8 @@
     }
     qr('qrBarzelletta', 'barzelletta.html');
     qr('qrFreestyle', 'freestyle.html');
+    qr('qrDisegno', 'disegno.html');
+    qr('qrDidascalia', 'didascalia.html');
   </script>
 
   <hr>

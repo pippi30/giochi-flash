@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disegno lampo - Giochi Flash</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="invio.js"></script>
+  <style>
+    #tela { width: 100%; max-width: 560px; aspect-ratio: 1; border: 2px solid #333; touch-action: none; display: block; background: #fff; }
+    #tela.bloccata { opacity: 0.85; }
+    .colori button { width: 40px; height: 40px; padding: 0; border: 3px solid #fff; outline: 1px solid #999; }
+    .colori button.scelto { outline: 3px solid #000; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">&larr; Tutti i giochi</a></p>
+  <h1>Disegno lampo</h1>
+  <p>Hai 30 secondi per disegnare:</p>
+  <p id="tema" style="font-size: 26px; font-weight: bold;">...</p>
+  <p class="premio">Domenica, il miglior disegno verrà premiato di 3 punti.</p>
+
+  <p><label>Il tuo nome<br><input id="nome"></label></p>
+
+  <div id="timer">0:30</div>
+  <p class="colori" id="colori"></p>
+  <canvas id="tela" width="560" height="560" class="bloccata"></canvas>
+
+  <p>
+    <button id="via">Via! (30 secondi)</button>
+    <button id="manda" class="nascosto">Manda</button>
+    <button id="rifai" class="nascosto">Rifai</button>
+  </p>
+  <p id="msg"></p>
+
+  <script>
+    var DURATA = 30; // secondi
+    var $ = function (id) { return document.getElementById(id); };
+    var tela = $('tela'), c = tela.getContext('2d');
+    var attivo = false, colore = '#000', disegnando = false, ultimo = null, tick;
+
+    // Tema della settimana da settimana.json
+    fetch('settimana.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (s) { $('tema').textContent = s.disegno || '(tema libero)'; })
+      .catch(function () { $('tema').textContent = '(tema libero)'; });
+
+    // Colori (il bianco fa da gomma)
+    ['#000000', '#e53935', '#1e88e5', '#43a047', '#fdd835', '#8d6e63', '#ffffff'].forEach(function (col, i) {
+      var b = document.createElement('button');
+      b.style.background = col;
+      b.title = col === '#ffffff' ? 'Gomma' : col;
+      if (i === 0) b.className = 'scelto';
+      b.onclick = function () {
+        colore = col;
+        document.querySelectorAll('#colori button').forEach(function (x) { x.className = ''; });
+        b.className = 'scelto';
+      };
+      $('colori').appendChild(b);
+    });
+
+    function pulisci() { c.fillStyle = '#fff'; c.fillRect(0, 0, tela.width, tela.height); }
+    pulisci();
+
+    function punto(e) {
+      var r = tela.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * tela.width / r.width, y: (e.clientY - r.top) * tela.height / r.height };
+    }
+    tela.addEventListener('pointerdown', function (e) {
+      if (!attivo) return;
+      disegnando = true; ultimo = punto(e);
+      tela.setPointerCapture(e.pointerId);
+      linea(ultimo, ultimo);
+    });
+    tela.addEventListener('pointermove', function (e) {
+      if (!disegnando || !attivo) return;
+      var p = punto(e); linea(ultimo, p); ultimo = p;
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) {
+      tela.addEventListener(ev, function () { disegnando = false; });
+    });
+    function linea(a, b) {
+      c.strokeStyle = colore;
+      c.lineWidth = colore === '#ffffff' ? 30 : 8;
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+    }
+
+    $('via').onclick = function () {
+      pulisci();
+      attivo = true;
+      tela.className = '';
+      $('via').className = 'nascosto';
+      $('manda').className = 'nascosto';
+      $('rifai').className = 'nascosto';
+      $('msg').textContent = ''; $('msg').className = '';
+      var fine = Date.now() + DURATA * 1000;
+      tick = setInterval(function () {
+        var s = Math.max(0, Math.ceil((fine - Date.now()) / 1000));
+        $('timer').textContent = '0:' + String(s).padStart(2, '0');
+        if (s === 0) stop();
+      }, 200);
+    };
+
+    function stop() {
+      clearInterval(tick);
+      attivo = false; disegnando = false;
+      tela.className = 'bloccata';
+      $('manda').className = '';
+      $('rifai').className = '';
+      $('manda').disabled = false;
+      $('msg').textContent = 'Tempo scaduto! ✏️';
+    }
+
+    $('rifai').onclick = function () {
+      $('timer').textContent = '0:30';
+      $('via').className = '';
+      $('manda').className = 'nascosto';
+      $('rifai').className = 'nascosto';
+      $('msg').textContent = ''; $('msg').className = '';
+      pulisci();
+    };
+
+    $('manda').onclick = function () {
+      var bottone = this;
+      var nome = $('nome').value.trim() || 'Anonimo';
+      bottone.disabled = true;
+      $('msg').textContent = '⏳ Invio... può volerci qualche secondo, non chiudere la pagina.';
+      tela.toBlob(async function (blob) {
+        try {
+          var file = new File([blob], 'disegno_' + nome.replace(/[^\w-]+/g, '_') + '.png', { type: 'image/png' });
+          await inviaPerEmail(file, 'Disegno di ' + nome, nome);
+          $('msg').className = 'ok';
+          $('msg').textContent = '✅ Inviato! Domenica si vota.';
+          $('rifai').className = 'nascosto';
+        } catch (e) {
+          $('msg').textContent = '❌ Invio non riuscito, riprova.';
+          bottone.disabled = false;
+        }
+      }, 'image/png');
+    };
+  </script>
+
+  <hr>
+  <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
+  Le risposte vengono inoltrate da <a href="https://formsubmit.co">FormSubmit</a> (non le conserva) e arrivano
+  solo nella casella email degli organizzatori, su Proton. Il sito è ospitato su GitHub Pages.</p>
+</body>
+</html>
