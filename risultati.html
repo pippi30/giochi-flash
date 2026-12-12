@@ -47,14 +47,9 @@
       return document.createDocumentFragment();
     });
 
-    carica('audio.json', 'audio', function (percorso) {
-      // va bene sia "Musiche/file.mp3" sia solo "file.mp3"
-      if (percorso.indexOf('/') < 0) percorso = 'Musiche/' + percorso;
-      var a = document.createElement('audio');
-      a.controls = true;
-      a.preload = 'none';
-      a.src = percorso;
-      return a;
+    // Pagina pubblica: solo i nomi, niente player
+    carica('audio.json', 'audio', function () {
+      return document.createDocumentFragment();
     });
   </script>
 
