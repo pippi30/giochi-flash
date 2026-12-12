@@ -17,6 +17,10 @@
     .nomi { display: flex; flex-wrap: wrap; gap: 4px; }
     .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 17px; line-height: 1.5;
             border: 2px solid #999; background: #f4f4f4; white-space: nowrap; font-weight: 600; }
+    .faccia { width: 0; height: 0; }
+    .con-faccia { padding-left: 2px; }
+    .con-faccia .faccia { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle;
+                          margin: -2px 5px 0 0; border: 2px solid #fff; background: #fff; }
     .legenda { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; font-size: 18px; margin: 8px 0 18px; }
     .legenda span { white-space: nowrap; }
     .annuncio { font-size: 26px; font-weight: bold; line-height: 1.35; margin: 0 0 24px; }
@@ -92,7 +96,9 @@
             var m = completo.match(/^(.*?)\s*\((.+)\)\s*$/);
             var pill = document.createElement('span');
             pill.className = 'pill';
-            pill.textContent = m ? m[1] : completo;
+            var soloNome = m ? m[1] : completo;
+            pill.textContent = soloNome;
+            aggiungiFaccia(pill, soloNome);
             if (m) {
               var col = coloreTeam(m[2].trim());
               pill.style.borderColor = col;
@@ -106,6 +112,23 @@
         .catch(function (e) {
           box.textContent = 'Non riesco a leggere ' + file + ' (' + e.message + '). Controlla che sia JSON valido.';
         });
+    }
+
+    // Faccia nella pillola: prova Facce/Nome.jpg, .jpeg, .png, .webp (il nome del file deve essere uguale al nome)
+    var EST_FACCE = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'PNG'];
+    function aggiungiFaccia(pill, nome) {
+      var img = document.createElement('img');
+      img.className = 'faccia';
+      img.alt = '';
+      var i = 0;
+      function prova() {
+        if (i >= EST_FACCE.length) { img.remove(); return; }
+        img.src = 'Facce/' + encodeURIComponent(nome) + '.' + EST_FACCE[i++];
+      }
+      img.onerror = prova;
+      img.onload = function () { pill.classList.add('con-faccia'); };
+      pill.insertBefore(img, pill.firstChild);
+      prova();
     }
 
     // Legenda dei colori dei team

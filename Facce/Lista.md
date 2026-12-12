@@ -1,0 +1,60 @@
+
+- (x) Lollo ✅ 2026-12-09
+- (x) Mirko ✅ 2026-12-09
+- (x) Franci ✅ 2026-12-09 
+- (x) Gabri Nervi ✅ 2026-12-09
+- (x) Emma ✅ 2026-12-09
+- (x) Eleonora ✅ 2026-12-09
+- (x) Sam ✅ 2026-12-09
+- (x) Cate ✅ 2026-12-09
+- (x) Saru ✅ 2026-12-09
+- (x) Gio Gore ✅ 2026-12-09
+- (x) Ludo ✅ 2026-12-09
+- (x) Dani Cerra ✅ 2026-12-09
+- (x) Vincent ✅ 2026-12-09
+- (x) Cecile ✅ 2026-12-09
+- (x) Memi ✅ 2026-12-09
+- (x) Costi ✅ 2026-12-09
+- (x) Pippo ✅ 2026-12-09
+- (x) Nicolas ✅ 2026-12-09
+- (x) Ale De Vita ✅ 2026-12-10
+- (x) Arianna Valente ✅ 2026-12-09
+- (x) Beatrice Barone ✅ 2026-12-11
+- (x) Bencio ✅ 2026-12-11
+- (x) Anita ✅ 2026-12-11
+- (x) Bianca ✅ 2026-12-10 
+- (x) Carlo ✅ 2026-12-11
+- (x) Carlotta ✅ 2026-12-11
+- (x) Cristian ✅ 2026-12-11 
+- (x) Elu ✅ 2026-12-09
+- (x) Eva ✅ 2026-12-10
+- (x) Fra Massa ✅ 2026-12-11
+- (x) Giuliano ✅ 2026-12-11
+- ( ) Jacopo (chiesta)
+- ( ) Mariasole
+- (x) Maria ✅ 2026-12-09 
+- (x) Martina Valente ✅ 2026-12-09
+- (x) Nadir ✅ 2026-12-12
+- (x) Peppe Amat ✅ 2026-12-11
+- (x) Samu ✅ 2026-12-11
+- (x) Sara Sagramola ✅ 2026-12-11
+- (x) Vero ✅ 2026-12-12
+- ( ) Vitto
+- (x) Marco ✅ 2026-12-11 
+
+Honorable mentions 
+
+- (x) Loic ✅ 2026-12-12
+- (x) Irene ✅ 2026-12-12
+- (x) Oce ✅ 2026-12-12
+- (x) Anna ✅ 2026-12-12
+- ( ) Claudio (chiesta)
+- (x) Ludo ✅ 2026-12-11
+- (x) Luis ✅ 2026-12-12
+- (x) Boris ✅ 2026-12-12
+- ( ) Frollin*
+- ( ) Pietr*
+- ( ) Gio
+- ( ) Aldo
+- ( ) Grazia
+- ( ) Giorgio
