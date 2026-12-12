@@ -17,9 +17,9 @@
     .nomi { display: flex; flex-wrap: wrap; gap: 4px; }
     .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 17px; line-height: 1.5;
             border: 2px solid #999; background: #f4f4f4; white-space: nowrap; font-weight: 600; }
-    .legenda { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; font-size: 18px; margin-bottom: 18px; }
+    .legenda { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; font-size: 18px; margin: 8px 0 18px; }
     .legenda span { white-space: nowrap; }
-    .annuncio { font-size: 26px; font-weight: bold; line-height: 1.35; margin: 36px 0 0; }
+    .annuncio { font-size: 26px; font-weight: bold; line-height: 1.35; margin: 0 0 24px; }
     .annuncio p { margin: 0 0 10px; }
     .qr-riga { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; margin: 20px 0 20px; }
         @media (max-width: 900px) { .qr-riga { grid-template-columns: repeat(2, 1fr); } }
@@ -30,7 +30,11 @@
   <script src="squadre.js"></script>
 </head>
 <body>
-  <div class="legenda" id="legenda"></div>
+  <div class="annuncio">
+    <p>ebbene sì... ecco i... GIOCHI FLASH!!!! oddio! un'occasione RARISSIMA per portare punti alla vostra squadra! le consegne si concludono DOMENICA ALLE ORE 10.29am, CET!!!!</p>
+    <p>alle 10.30am LA GIURIA - pubblicamente - VISIONERÀ I VOSTRI LAVORI!! FOLLIA!</p>
+  </div>
+
   <div class="colonne">
     <div>
       <h2>Barzellette</h2>
@@ -54,11 +58,6 @@
     </div>
   </div>
 
-  <div class="annuncio">
-    <p>ebbene sì... ecco i... GIOCHI FLASH!!!! oddio! un'occasione RARISSIMA per portare punti alla vostra squadra! le consegne si concludono DOMENICA ALLE ORE 10.29am, CET!!!!</p>
-    <p>alle 10.30am LA GIURIA - pubblicamente - VISIONERÀ I VOSTRI LAVORI!! FOLLIA!</p>
-  </div>
-
   <div class="qr-riga">
     <div><div class="qr" id="qrBarzelletta"></div></div>
     <div><div class="qr" id="qrFreestyle"></div></div>
@@ -66,6 +65,8 @@
     <div><div class="qr" id="qrDidascalia"></div></div>
     <div><div class="qr" id="qrFoto"></div></div>
   </div>
+
+  <div class="legenda" id="legenda"></div>
 
   <script>
     // Mostra solo i nomi di chi ha partecipato, letti da barzellette.json, audio.json, disegni.json, didascalie.json, foto.json
