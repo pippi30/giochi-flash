@@ -11,7 +11,24 @@
   <h1>Risultati</h1>
 
   <h2>Barzellette</h2>
-  <div id="barzellette">Carico...</div>
+  <p>
+    <label><input type="checkbox" id="mostraTutte"> Mostra le barzellette</label>
+    <button id="cicla">▶ Cicla barzellette</button>
+  </p>
+  <p class="disclaimer">Tocca un nome per vedere solo la sua.</p>
+  <div id="barzellette" class="coperte">Carico...</div>
+
+  <!-- Modalità presentazione: una barzelletta per volta -->
+  <div id="palco" class="nascosto">
+    <div id="palcoConta"></div>
+    <div id="palcoTesto"></div>
+    <div id="palcoNome"><button id="chiE">Chi è?</button></div>
+    <div>
+      <button id="prima">◀</button>
+      <button id="dopo">▶</button>
+      <button id="esci">✕ Chiudi</button>
+    </div>
+  </div>
 
   <h2>Freestyle</h2>
   <div id="audio">Carico...</div>
@@ -33,7 +50,7 @@
             b.innerHTML = '<b></b>';
             b.firstChild.textContent = nome;
             div.appendChild(b);
-            div.appendChild(mostra(dati[nome]));
+            div.appendChild(mostra(dati[nome], nome));
             box.appendChild(div);
           });
         })
@@ -42,11 +59,56 @@
         });
     }
 
-    carica('barzellette.json', 'barzellette', function (testo) {
+    var barzellette = []; // [{nome, testo}]
+
+    carica('barzellette.json', 'barzellette', function (testo, nome) {
+      barzellette.push({ nome: nome, testo: testo });
       var p = document.createElement('p');
       p.className = 'testo';
       p.textContent = testo;
       return p;
+    });
+
+    // Toggle generale: mostra/nasconde tutte
+    var box = document.getElementById('barzellette');
+    document.getElementById('mostraTutte').onchange = function () {
+      box.className = this.checked ? '' : 'coperte';
+      box.querySelectorAll('.risposta').forEach(function (d) { d.classList.remove('aperta'); });
+    };
+    // Tocca un nome: mostra/nasconde solo quella
+    box.onclick = function (e) {
+      var r = e.target.closest('.risposta');
+      if (r) r.classList.toggle('aperta');
+    };
+
+    // ---- Cicla: una per volta, ordine casuale, autore nascosto finché non premi "Chi è?" ----
+    var palco = document.getElementById('palco'), ordine = [], pos = 0;
+
+    function mostraPalco() {
+      var b = ordine[pos];
+      document.getElementById('palcoConta').textContent = (pos + 1) + ' / ' + ordine.length;
+      document.getElementById('palcoTesto').textContent = b.testo;
+      var n = document.getElementById('palcoNome');
+      n.innerHTML = '<button id="chiE">Chi è?</button>';
+      document.getElementById('chiE').onclick = function () { n.textContent = '— ' + b.nome; };
+    }
+    function vai(d) { pos = (pos + d + ordine.length) % ordine.length; mostraPalco(); }
+
+    document.getElementById('cicla').onclick = function () {
+      if (!barzellette.length) return;
+      ordine = barzellette.slice().sort(function () { return Math.random() - 0.5; });
+      pos = 0;
+      palco.className = '';
+      mostraPalco();
+    };
+    document.getElementById('prima').onclick = function () { vai(-1); };
+    document.getElementById('dopo').onclick = function () { vai(1); };
+    document.getElementById('esci').onclick = function () { palco.className = 'nascosto'; };
+    document.addEventListener('keydown', function (e) {
+      if (palco.className) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); vai(1); }
+      if (e.key === 'ArrowLeft') vai(-1);
+      if (e.key === 'Escape') palco.className = 'nascosto';
     });
 
     carica('audio.json', 'audio', function (percorso) {
