@@ -10,33 +10,55 @@
   <p><a href="index.html">&larr; Tutti i giochi</a></p>
   <h1>Risultati</h1>
 
-  <!--
-    COME AGGIUNGERE UNA SETTIMANA
-    Copia un blocco <section> e incollalo SOPRA gli altri (così il più recente sta in cima).
-    - Barzelletta: copia un <div class="risposta"> e cambia nome e testo.
-    - Freestyle: metti l'mp3 nella cartella Risposte/ e scrivi il nome del file in src="...".
-    - Il vincitore: aggiungi 🏆 vicino al nome.
-  -->
+  <h2>Barzellette</h2>
+  <div id="barzellette">Carico...</div>
 
-  <section>
-    <h2>Settimana del 14 dicembre 2026</h2>
+  <h2>Freestyle</h2>
+  <div id="audio">Carico...</div>
 
-    <h3>Barzellette</h3>
-    <div class="risposta">
-      <p><b>🏆 Nome</b> (+2 punti)</p>
-      <p class="testo">Scrivi qui la barzelletta.</p>
-    </div>
-    <div class="risposta">
-      <p><b>Altro nome</b></p>
-      <p class="testo">Un'altra barzelletta.</p>
-    </div>
+  <script>
+    // I risultati stanno in barzellette.json e audio.json:  { "Nome": "barzelletta" }  /  { "Nome": "Musiche/file.mp3" }
+    function carica(file, idBox, mostra) {
+      var box = document.getElementById(idBox);
+      fetch(file, { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (dati) {
+          box.textContent = '';
+          var nomi = Object.keys(dati);
+          if (!nomi.length) { box.textContent = 'Ancora niente.'; return; }
+          nomi.forEach(function (nome) {
+            var div = document.createElement('div');
+            div.className = 'risposta';
+            var b = document.createElement('p');
+            b.innerHTML = '<b></b>';
+            b.firstChild.textContent = nome;
+            div.appendChild(b);
+            div.appendChild(mostra(dati[nome]));
+            box.appendChild(div);
+          });
+        })
+        .catch(function (e) {
+          box.textContent = 'Non riesco a leggere ' + file + ' (' + e.message + '). Controlla che sia JSON valido.';
+        });
+    }
 
-    <h3>Freestyle</h3>
-    <div class="risposta">
-      <p><b>🏆 Nome</b> (+5 punti)</p>
-      <audio controls src="Risposte/freestyle_Nome.mp3"></audio>
-    </div>
-  </section>
+    carica('barzellette.json', 'barzellette', function (testo) {
+      var p = document.createElement('p');
+      p.className = 'testo';
+      p.textContent = testo;
+      return p;
+    });
+
+    carica('audio.json', 'audio', function (percorso) {
+      // va bene sia "Musiche/file.mp3" sia solo "file.mp3"
+      if (percorso.indexOf('/') < 0) percorso = 'Musiche/' + percorso;
+      var a = document.createElement('audio');
+      a.controls = true;
+      a.preload = 'none';
+      a.src = percorso;
+      return a;
+    });
+  </script>
 
   <hr>
   <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
