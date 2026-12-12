@@ -17,7 +17,7 @@ Le risposte arrivano a ciceri.luca@proton.me tramite FormSubmit (gratis): barzel
 |---|---|---|---|
 | Barzelletta | barzelletta.html | 2 | .txt |
 | Freestyle | freestyle.html | 5 | .mp3 |
-| Disegno lampo | disegno.html | 3 | .png |
+| Disegno | disegno.html | 3 | .png |
 | Didascalia | didascalia.html | 2 | .txt |
 
 I punti si cambiano nel testo di ogni pagina (e in index.html).
@@ -29,7 +29,7 @@ I punti si cambiano nel testo di ogni pagina (e in index.html).
   "didascalia": "Didascalia/foto.jpg"
 }
 ```
-- `disegno`: il tema del disegno lampo.
+- `disegno`: il tema del disegno.
 - `didascalia`: la foto da commentare (mettila nella cartella `Didascalia/`).
 
 ## Team

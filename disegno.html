@@ -3,42 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Disegno lampo - Giochi Flash</title>
+  <title>Disegno - Giochi Flash</title>
   <link rel="stylesheet" href="style.css">
   <script src="team.js"></script>
   <script src="invio.js"></script>
   <style>
-    #tela { width: 100%; max-width: 560px; aspect-ratio: 1; border: 2px solid #333; touch-action: none; display: block; background: #fff; }
-    #tela.bloccata { opacity: 0.85; }
-    .colori button { width: 40px; height: 40px; padding: 0; border: 3px solid #fff; outline: 1px solid #999; }
-    .colori button.scelto { outline: 3px solid #000; }
+    #tela { width: 100%; aspect-ratio: 1; border: 2px solid #333; touch-action: none; display: block; background: #fff; cursor: crosshair; }
+    .barra { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+    .barra button { margin: 0; padding: 6px 10px; border: 2px solid #999; background: #fff; border-radius: 6px; }
+    .barra button.attivo { border-color: #000; background: #eee; font-weight: bold; }
+    .barra button:disabled { opacity: 0.35; cursor: default; }
+    .colore { width: 34px; height: 34px; padding: 0 !important; border-radius: 50% !important; }
+    .colore.attivo { outline: 3px solid #000; outline-offset: 2px; }
+    #personalizzato { width: 38px; height: 38px; padding: 0; border: none; background: none; }
+    #misura { flex: 1; min-width: 120px; }
+    #anteprima { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; border-radius: 6px; }
+    #anteprima span { display: block; border-radius: 50%; }
   </style>
 </head>
 <body>
   <p><a href="index.html">&larr; Tutti i giochi</a></p>
-  <h1>Disegno lampo</h1>
-  <p>Hai 30 secondi per disegnare:</p>
+  <h1>Disegno</h1>
+  <p>Disegna:</p>
   <p id="tema" style="font-size: 26px; font-weight: bold;">...</p>
   <p class="premio">Domenica, il miglior disegno verrà premiato di 3 punti.</p>
 
   <p><label>Il tuo nome<br><input id="nome"></label></p>
 
-  <div id="timer">0:30</div>
-  <p class="colori" id="colori"></p>
-  <canvas id="tela" width="560" height="560" class="bloccata"></canvas>
+  <!-- Strumenti -->
+  <div class="barra">
+    <button id="tPennello" class="attivo" title="Pennello (P)">🖌️ Pennello</button>
+    <button id="tGomma" title="Gomma (E)">🧽 Gomma</button>
+    <button id="tSecchio" title="Riempi (F)">🪣 Riempi</button>
+    <button id="tContagocce" title="Prendi un colore dal disegno (I)">💧 Contagocce</button>
+  </div>
+  <div class="barra">
+    <button id="annulla" title="Annulla (Ctrl+Z)" disabled>↶ Annulla</button>
+    <button id="ripeti" title="Ripeti (Ctrl+Y)" disabled>↷ Ripeti</button>
+    <button id="cancella" title="Cancella tutto">🗑️ Cancella tutto</button>
+  </div>
+
+  <!-- Colori -->
+  <div class="barra" id="colori">
+    <input type="color" id="personalizzato" value="#7b1fa2" title="Scegli un colore qualsiasi">
+  </div>
+
+  <!-- Misura -->
+  <div class="barra">
+    <span>Misura</span>
+    <input type="range" id="misura" min="1" max="80" value="8">
+    <div id="anteprima"><span></span></div>
+  </div>
+
+  <canvas id="tela" width="600" height="600"></canvas>
 
   <p>
-    <button id="via">Via! (30 secondi)</button>
-    <button id="manda" class="nascosto">Manda</button>
-    <button id="rifai" class="nascosto">Rifai</button>
+    <button id="manda">Manda</button>
   </p>
   <p id="msg"></p>
 
   <script>
-    var DURATA = 30; // secondi
     var $ = function (id) { return document.getElementById(id); };
-    var tela = $('tela'), c = tela.getContext('2d');
-    var attivo = false, colore = '#000', disegnando = false, ultimo = null, tick;
+    var tela = $('tela'), c = tela.getContext('2d', { willReadFrequently: true });
+    var W = tela.width, H = tela.height;
+    var strumento = 'pennello', colore = '#000000', misura = 8;
+    var disegnando = false, ultimo = null, modificato = false;
+    var storia = [], futuro = [], MAX_STORIA = 25;
 
     // Tema della settimana da settimana.json
     fetch('settimana.json', { cache: 'no-cache' })
@@ -46,99 +76,205 @@
       .then(function (s) { $('tema').textContent = s.disegno || '(tema libero)'; })
       .catch(function () { $('tema').textContent = '(tema libero)'; });
 
-    // Colori (il bianco fa da gomma)
-    ['#000000', '#e53935', '#1e88e5', '#43a047', '#fdd835', '#8d6e63', '#ffffff'].forEach(function (col, i) {
-      var b = document.createElement('button');
-      b.style.background = col;
-      b.title = col === '#ffffff' ? 'Gomma' : col;
-      if (i === 0) b.className = 'scelto';
-      b.onclick = function () {
-        colore = col;
-        document.querySelectorAll('#colori button').forEach(function (x) { x.className = ''; });
-        b.className = 'scelto';
-      };
-      $('colori').appendChild(b);
-    });
+    // ---------- Strumenti ----------
+    var STRUMENTI = { pennello: 'tPennello', gomma: 'tGomma', secchio: 'tSecchio', contagocce: 'tContagocce' };
+    function scegliStrumento(s) {
+      strumento = s;
+      for (var k in STRUMENTI) $(STRUMENTI[k]).classList.toggle('attivo', k === s);
+      aggiornaAnteprima();
+    }
+    for (var k in STRUMENTI) (function (k) { $(STRUMENTI[k]).onclick = function () { scegliStrumento(k); }; })(k);
 
-    function pulisci() { c.fillStyle = '#fff'; c.fillRect(0, 0, tela.width, tela.height); }
+    // ---------- Colori ----------
+    var PALETTE = ['#000000', '#ffffff', '#9e9e9e', '#e53935', '#fb8c00', '#fdd835', '#43a047',
+                   '#00acc1', '#1e88e5', '#3949ab', '#8e24aa', '#ec407a', '#8d6e63', '#ffccbc'];
+    PALETTE.forEach(function (col) {
+      var b = document.createElement('button');
+      b.className = 'colore';
+      b.style.background = col;
+      b.dataset.colore = col;
+      b.title = col;
+      b.onclick = function () { scegliColore(col); };
+      $('colori').insertBefore(b, $('personalizzato'));
+    });
+    $('personalizzato').oninput = function () { scegliColore(this.value); };
+    function scegliColore(col) {
+      colore = col;
+      document.querySelectorAll('.colore').forEach(function (b) { b.classList.toggle('attivo', b.dataset.colore === col); });
+      if (strumento === 'gomma' || strumento === 'contagocce') scegliStrumento('pennello');
+      aggiornaAnteprima();
+    }
+
+    // ---------- Misura ----------
+    $('misura').oninput = function () { misura = +this.value; aggiornaAnteprima(); };
+    function aggiornaAnteprima() {
+      var d = Math.max(2, misura * tela.getBoundingClientRect().width / W); // misura reale sullo schermo
+      var s = $('anteprima').firstChild;
+      s.style.width = s.style.height = Math.min(60, d) + 'px';
+      s.style.background = strumento === 'gomma' ? '#fff' : colore;
+      s.style.border = '1px solid #999';
+    }
+    window.addEventListener('resize', aggiornaAnteprima);
+
+    // ---------- Annulla / ripeti ----------
+    function salvaStato() {
+      storia.push(c.getImageData(0, 0, W, H));
+      if (storia.length > MAX_STORIA) storia.shift();
+      futuro = [];
+      aggiornaBottoni();
+    }
+    function annulla() {
+      if (!storia.length) return;
+      futuro.push(c.getImageData(0, 0, W, H));
+      c.putImageData(storia.pop(), 0, 0);
+      aggiornaBottoni();
+    }
+    function ripeti() {
+      if (!futuro.length) return;
+      storia.push(c.getImageData(0, 0, W, H));
+      c.putImageData(futuro.pop(), 0, 0);
+      aggiornaBottoni();
+    }
+    function aggiornaBottoni() {
+      $('annulla').disabled = !storia.length;
+      $('ripeti').disabled = !futuro.length;
+    }
+    $('annulla').onclick = annulla;
+    $('ripeti').onclick = ripeti;
+    $('cancella').onclick = function () {
+      if (!confirmaCancella()) return;
+      salvaStato();
+      pulisci();
+    };
+    function confirmaCancella() { return !modificato || window.confirm('Cancellare tutto il disegno?'); }
+
+    function pulisci() { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); }
     pulisci();
 
+    // ---------- Disegno ----------
     function punto(e) {
       var r = tela.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * tela.width / r.width, y: (e.clientY - r.top) * tela.height / r.height };
+      return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
     }
+
     tela.addEventListener('pointerdown', function (e) {
-      if (!attivo) return;
-      disegnando = true; ultimo = punto(e);
+      e.preventDefault();
+      var p = punto(e);
+      if (strumento === 'contagocce') {
+        var d = c.getImageData(Math.floor(p.x), Math.floor(p.y), 1, 1).data;
+        var hex = '#' + [d[0], d[1], d[2]].map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
+        $('personalizzato').value = hex;
+        scegliColore(hex);
+        return;
+      }
+      salvaStato();
+      modificato = true;
+      inviato = false;
+      if (strumento === 'secchio') { riempi(Math.floor(p.x), Math.floor(p.y), colore); return; }
+      disegnando = true;
+      ultimo = p;
       tela.setPointerCapture(e.pointerId);
-      linea(ultimo, ultimo);
+      linea(p, p);
     });
     tela.addEventListener('pointermove', function (e) {
-      if (!disegnando || !attivo) return;
-      var p = punto(e); linea(ultimo, p); ultimo = p;
+      if (!disegnando) return;
+      // usa anche i punti intermedi (tratti più fluidi su telefono)
+      var eventi = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      if (!eventi.length) eventi = [e];
+      eventi.forEach(function (ev) { var p = punto(ev); linea(ultimo, p); ultimo = p; });
     });
-    ['pointerup', 'pointercancel'].forEach(function (ev) {
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
       tela.addEventListener(ev, function () { disegnando = false; });
     });
+
     function linea(a, b) {
-      c.strokeStyle = colore;
-      c.lineWidth = colore === '#ffffff' ? 30 : 8;
-      c.lineCap = 'round'; c.lineJoin = 'round';
+      c.strokeStyle = strumento === 'gomma' ? '#ffffff' : colore;
+      c.lineWidth = misura;
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
       c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
     }
 
-    $('via').onclick = function () {
-      pulisci();
-      attivo = true;
-      tela.className = '';
-      $('via').className = 'nascosto';
-      $('manda').className = 'nascosto';
-      $('rifai').className = 'nascosto';
-      $('msg').textContent = ''; $('msg').className = '';
-      var fine = Date.now() + DURATA * 1000;
-      tick = setInterval(function () {
-        var s = Math.max(0, Math.ceil((fine - Date.now()) / 1000));
-        $('timer').textContent = '0:' + String(s).padStart(2, '0');
-        if (s === 0) stop();
-      }, 200);
-    };
-
-    function stop() {
-      clearInterval(tick);
-      attivo = false; disegnando = false;
-      tela.className = 'bloccata';
-      $('manda').className = '';
-      $('rifai').className = '';
-      $('manda').disabled = false;
-      $('msg').textContent = 'Tempo scaduto! ✏️';
+    // Secchiello: riempie l'area di colore simile (con un po' di tolleranza per i bordi sfumati)
+    function riempi(x, y, hex) {
+      var img = c.getImageData(0, 0, W, H), d = img.data;
+      var i0 = (y * W + x) * 4;
+      var r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2];
+      var nr = parseInt(hex.substr(1, 2), 16), ng = parseInt(hex.substr(3, 2), 16), nb = parseInt(hex.substr(5, 2), 16);
+      if (Math.abs(r0 - nr) + Math.abs(g0 - ng) + Math.abs(b0 - nb) < 6) return;
+      var TOLL = 90;
+      var visto = new Uint8Array(W * H), pila = [x, y];
+      function simile(i) {
+        return Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) <= TOLL;
+      }
+      while (pila.length) {
+        var py = pila.pop(), px = pila.pop();
+        // scorre a sinistra e a destra sulla riga (scanline)
+        var xl = px;
+        while (xl >= 0 && !visto[py * W + xl] && simile((py * W + xl) * 4)) xl--;
+        xl++;
+        var su = false, giu = false;
+        for (var xx = xl; xx < W; xx++) {
+          var idx = py * W + xx;
+          if (visto[idx] || !simile(idx * 4)) break;
+          visto[idx] = 1;
+          var j = idx * 4;
+          d[j] = nr; d[j + 1] = ng; d[j + 2] = nb; d[j + 3] = 255;
+          if (py > 0) {
+            var sopra = idx - W;
+            if (!visto[sopra] && simile(sopra * 4)) { if (!su) { pila.push(xx, py - 1); su = true; } } else su = false;
+          }
+          if (py < H - 1) {
+            var sotto = idx + W;
+            if (!visto[sotto] && simile(sotto * 4)) { if (!giu) { pila.push(xx, py + 1); giu = true; } } else giu = false;
+          }
+        }
+      }
+      c.putImageData(img, 0, 0);
     }
 
-    $('rifai').onclick = function () {
-      $('timer').textContent = '0:30';
-      $('via').className = '';
-      $('manda').className = 'nascosto';
-      $('rifai').className = 'nascosto';
-      $('msg').textContent = ''; $('msg').className = '';
-      pulisci();
-    };
+    // ---------- Tastiera (da computer) ----------
+    document.addEventListener('keydown', function (e) {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      var k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { e.preventDefault(); annulla(); }
+      else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); ripeti(); }
+      else if (k === 'p') scegliStrumento('pennello');
+      else if (k === 'e') scegliStrumento('gomma');
+      else if (k === 'f') scegliStrumento('secchio');
+      else if (k === 'i') scegliStrumento('contagocce');
+      else if (k === '[') { $('misura').value = misura = Math.max(1, misura - 2); aggiornaAnteprima(); }
+      else if (k === ']') { $('misura').value = misura = Math.min(80, misura + 2); aggiornaAnteprima(); }
+    });
 
+    scegliColore('#000000');
+
+    // Avvisa se si esce dalla pagina con un disegno non inviato
+    var inviato = false;
+    window.addEventListener('beforeunload', function (e) {
+      if (modificato && !inviato) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    // ---------- Invio ----------
     $('manda').onclick = function () {
       if (!teamScelto()) return;
+      if (!modificato) { alert('Disegna prima qualcosa!'); return; }
       var bottone = this;
       var nome = $('nome').value.trim() || 'Anonimo';
       bottone.disabled = true;
+      $('msg').className = '';
       $('msg').textContent = '⏳ Invio... può volerci qualche secondo, non chiudere la pagina.';
       tela.toBlob(async function (blob) {
         try {
           var file = new File([blob], 'disegno_' + nome.replace(/[^\w-]+/g, '_') + '.png', { type: 'image/png' });
           await inviaPerEmail(file, 'Disegno di ' + nome, nome);
+          inviato = true;
           $('msg').className = 'ok';
           $('msg').textContent = '✅ Inviato! Domenica si vota.';
-          $('rifai').className = 'nascosto';
         } catch (e) {
           $('msg').textContent = '❌ Invio non riuscito, riprova.';
-          bottone.disabled = false;
         }
+        bottone.disabled = false;
       }, 'image/png');
     };
   </script>
