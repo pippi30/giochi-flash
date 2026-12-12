@@ -8,6 +8,9 @@
   <script src="team.js"></script>
   <script src="invio.js"></script>
   <style>
+    .comandi { border: 2px solid #333; border-radius: 10px; padding: 10px 12px 12px; margin: 24px 0 12px; background: #fafafa; }
+    .comandi-titolo { font-size: 20px; margin: 0 0 4px; }
+    .etichetta { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #666; margin: 10px 0 2px; }
     #tela { width: 100%; aspect-ratio: 1; border: 2px solid #333; touch-action: none; display: block; background: #fff; cursor: crosshair; }
     .barra { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
     .barra button { margin: 0; padding: 6px 10px; border: 2px solid #999; background: #fff; border-radius: 6px; }
@@ -30,13 +33,17 @@
 
   <p><label>Il tuo nome<br><input id="nome"></label></p>
 
-  <!-- Strumenti -->
+  <!-- Comandi di disegno, raggruppati in un riquadro con titolo -->
+  <div class="comandi">
+  <h2 class="comandi-titolo">🎨 Comandi di disegno</h2>
+  <p class="etichetta">Strumento</p>
   <div class="barra">
     <button id="tPennello" class="attivo" title="Pennello (P)">🖌️ Pennello</button>
     <button id="tGomma" title="Gomma (E)">🧽 Gomma</button>
     <button id="tSecchio" title="Riempi (F)">🪣 Riempi</button>
     <button id="tContagocce" title="Prendi un colore dal disegno (I)">💧 Contagocce</button>
   </div>
+  <p class="etichetta">Modifica</p>
   <div class="barra">
     <button id="annulla" title="Annulla (Ctrl+Z)" disabled>↶ Annulla</button>
     <button id="ripeti" title="Ripeti (Ctrl+Y)" disabled>↷ Ripeti</button>
@@ -44,18 +51,21 @@
   </div>
 
   <!-- Colori -->
+  <p class="etichetta">Colore</p>
   <div class="barra" id="colori">
     <input type="color" id="personalizzato" value="#7b1fa2" title="Scegli un colore qualsiasi">
   </div>
 
   <!-- Misura -->
+  <p class="etichetta">Misura</p>
   <div class="barra">
-    <span>Misura</span>
     <input type="range" id="misura" min="1" max="80" value="8">
     <div id="anteprima"><span></span></div>
   </div>
 
   <canvas id="tela" width="600" height="600"></canvas>
+  </div>
+
 
   <p>
     <button id="manda">Manda</button>

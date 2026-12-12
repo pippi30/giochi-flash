@@ -27,3 +27,4 @@ select { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; }
 .scelta-team button.scelto { font-weight: bold; }
 .risposta { border-left-width: 6px; }
 .team { white-space: nowrap; }
+.scelta-team button { white-space: nowrap; padding: 8px 6px; font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
