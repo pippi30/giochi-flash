@@ -11,10 +11,6 @@
   <h1>Risultati</h1>
 
   <h2>Barzellette</h2>
-  <p>
-    <label><input type="checkbox" id="mostraTutte"> Mostra il testo delle barzellette</label>
-    &nbsp; <a href="cicla.html"><button>▶ Cicla barzellette</button></a>
-  </p>
   <div id="barzellette">Carico...</div>
 
   <h2>Freestyle</h2>
@@ -46,22 +42,9 @@
         });
     }
 
-    // Il testo parte nascosto; il toggle lo mostra/nasconde per tutti
-    var toggle = document.getElementById('mostraTutte');
-    toggle.checked = false;
-    function aggiornaToggle() {
-      document.querySelectorAll('#barzellette .testo').forEach(function (p) {
-        p.style.display = toggle.checked ? '' : 'none';
-      });
-    }
-    toggle.onchange = aggiornaToggle;
-
-    carica('barzellette.json', 'barzellette', function (testo) {
-      var p = document.createElement('p');
-      p.className = 'testo';
-      p.textContent = testo;
-      p.style.display = toggle.checked ? '' : 'none';
-      return p;
+    // Pagina pubblica: solo i nomi di chi ha partecipato, il testo non si mostra
+    carica('barzellette.json', 'barzellette', function () {
+      return document.createDocumentFragment();
     });
 
     carica('audio.json', 'audio', function (percorso) {

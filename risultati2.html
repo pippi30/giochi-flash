@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risultati (admin) - Giochi Flash</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p><a href="index.html">&larr; Tutti i giochi</a></p>
+  <h1>Risultati (admin)</h1>
+
+  <h2>Barzellette</h2>
+  <p>
+    <label><input type="checkbox" id="mostraTutte"> Mostra il testo delle barzellette</label>
+    &nbsp; <a href="cicla.html"><button>▶ Cicla barzellette</button></a>
+  </p>
+  <div id="barzellette">Carico...</div>
+
+  <h2>Freestyle</h2>
+  <div id="audio">Carico...</div>
+
+  <script>
+    // I risultati stanno in barzellette.json e audio.json:  { "Nome": "barzelletta" }  /  { "Nome": "Musiche/file.mp3" }
+    function carica(file, idBox, mostra) {
+      var box = document.getElementById(idBox);
+      fetch(file, { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (dati) {
+          box.textContent = '';
+          var nomi = Object.keys(dati);
+          if (!nomi.length) { box.textContent = 'Ancora niente.'; return; }
+          nomi.forEach(function (nome) {
+            var div = document.createElement('div');
+            div.className = 'risposta';
+            var b = document.createElement('p');
+            b.innerHTML = '<b></b>';
+            b.firstChild.textContent = nome;
+            div.appendChild(b);
+            div.appendChild(mostra(dati[nome]));
+            box.appendChild(div);
+          });
+        })
+        .catch(function (e) {
+          box.textContent = 'Non riesco a leggere ' + file + ' (' + e.message + '). Controlla che sia JSON valido.';
+        });
+    }
+
+    // Il testo parte nascosto; il toggle lo mostra/nasconde per tutti
+    var toggle = document.getElementById('mostraTutte');
+    toggle.checked = false;
+    function aggiornaToggle() {
+      document.querySelectorAll('#barzellette .testo').forEach(function (p) {
+        p.style.display = toggle.checked ? '' : 'none';
+      });
+    }
+    toggle.onchange = aggiornaToggle;
+
+    carica('barzellette.json', 'barzellette', function (testo) {
+      var p = document.createElement('p');
+      p.className = 'testo';
+      p.textContent = testo;
+      p.style.display = toggle.checked ? '' : 'none';
+      return p;
+    });
+
+    carica('audio.json', 'audio', function (percorso) {
+      // va bene sia "Musiche/file.mp3" sia solo "file.mp3"
+      if (percorso.indexOf('/') < 0) percorso = 'Musiche/' + percorso;
+      var a = document.createElement('audio');
+      a.controls = true;
+      a.preload = 'none';
+      a.src = percorso;
+      return a;
+    });
+  </script>
+
+  <hr>
+  <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
+  Le risposte vengono inoltrate da <a href="https://formsubmit.co">FormSubmit</a> (non le conserva) e arrivano
+  solo nella casella email degli organizzatori, su Proton. Quelle pubblicate qui le sceglie l'organizzatore.
+  Il sito è ospitato su GitHub Pages.</p>
+</body>
+</html>
