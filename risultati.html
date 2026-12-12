@@ -18,6 +18,7 @@
     .qr { background: #fff; padding: 16px; display: inline-block; margin-top: 12px; }
     .qr svg { width: 220px; height: 220px; display: block; }
   </style>
+  <script src="team.js"></script>
   <script src="squadre.js"></script>
 </head>
 <body>
@@ -65,6 +66,7 @@
             div.className = 'risposta';
             var b = document.createElement('p');
             scriviNome(b, nome, squadre);
+            if (b.dataset.colore) div.style.borderLeftColor = b.dataset.colore;
             div.appendChild(b);
             box.appendChild(div);
           });

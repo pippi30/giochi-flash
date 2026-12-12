@@ -19,9 +19,13 @@ function scriviNome(el, nome, squadre) {
   b.textContent = m ? m[1] : completo;
   el.appendChild(b);
   if (m) {
+    var team = m[2].slice(1, -1).trim();
+    el.appendChild(document.createTextNode(' '));
     var s = document.createElement('span');
     s.className = 'team';
-    s.textContent = ' ' + m[2];
+    if (typeof pallino === 'function') s.appendChild(pallino(team));
+    s.appendChild(document.createTextNode(' ' + m[2]));
     el.appendChild(s);
+    if (typeof coloreTeam === 'function') el.dataset.colore = coloreTeam(team);
   }
 }

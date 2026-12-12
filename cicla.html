@@ -16,7 +16,10 @@
     #nome { font-size: 24px; font-style: italic; min-height: 44px; margin-bottom: 24px; }
     button { font-size: 20px; padding: 10px 20px; margin: 4px; cursor: pointer; }
     .nascosto { display: none !important; }
+    .pallino { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; vertical-align: middle; }
+    #nome b { font-style: normal; }
   </style>
+  <script src="team.js"></script>
   <script src="squadre.js"></script>
 </head>
 <body>
@@ -81,7 +84,7 @@
         $('testo').textContent = r.valore;
       }
       $('nome').innerHTML = '<button id="chiE">Chi è?</button>';
-      $('chiE').onclick = function () { $('nome').textContent = '— ' + r.nome; };
+      $('chiE').onclick = function () { scriviNome($('nome'), r.nome, {}); };
     }
     function vai(d) {
       if (!lista.length) return;

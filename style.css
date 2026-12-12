@@ -21,3 +21,9 @@ button { font: inherit; padding: 8px 16px; margin: 4px 4px 4px 0; cursor: pointe
 input[type=checkbox] { width: auto; vertical-align: middle; }
 select { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; }
 .team { font-weight: normal; color: #555; }
+.pallino { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; vertical-align: middle; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.scelta-team { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.scelta-team button { margin: 0; border: 3px solid; background: #fff; border-radius: 8px; text-align: left; }
+.scelta-team button.scelto { font-weight: bold; }
+.risposta { border-left-width: 6px; }
+.team { white-space: nowrap; }
