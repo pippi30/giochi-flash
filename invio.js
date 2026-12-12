@@ -1,5 +1,5 @@
 // Invio risposte via email con FormSubmit (https://formsubmit.co)
-var EMAIL = 'ciceri.matteo@proton.me';
+var EMAIL = 'ciceri.luca@proton.me';
 
 // Scelta del team (lista e colori in team.js): pulsanti colorati sotto il campo nome.
 // La scelta finisce nel campo nascosto #team e il telefono se la ricorda.
