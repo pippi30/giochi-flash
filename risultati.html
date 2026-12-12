@@ -15,7 +15,8 @@
     body > hr { width: 100%; margin-left: 0; margin-right: 0; }
     .colonne { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
     @media (max-width: 900px) { .colonne { grid-template-columns: repeat(2, 1fr); } }
-    h2 { font-size: 26px; margin: 0 0 8px; }
+    h2 { font-size: 26px; margin: 0; }
+    .punti { font-size: 18px; color: #666; margin: 0 0 8px; }
     h2 .quanti { font-size: 18px; color: #888; font-weight: normal; }
     /* Nomi compatti: "pillole" colorate col colore del team, una accanto all'altra */
     .nomi { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -47,22 +48,27 @@
   <div class="colonne">
     <div>
       <h2>Barzellette</h2>
+      <p class="punti">(2 punti)</p>
       <div id="barzellette">Carico...</div>
     </div>
     <div>
       <h2>Freestyle</h2>
+      <p class="punti">(5 punti)</p>
       <div id="audio">Carico...</div>
     </div>
     <div>
       <h2>Disegni</h2>
+      <p class="punti">(3 punti)</p>
       <div id="disegni">Carico...</div>
     </div>
     <div>
       <h2>Didascalie</h2>
+      <p class="punti">(2 punti)</p>
       <div id="didascalie">Carico...</div>
     </div>
     <div>
       <h2>Foto e video</h2>
+      <p class="punti">(3 punti)</p>
       <div id="foto">Carico...</div>
     </div>
   </div>
@@ -89,7 +95,7 @@
           box.textContent = '';
           box.className = 'nomi';
           var nomi = Object.keys(dati);
-          var h = box.previousElementSibling;
+          var h = box.parentNode.querySelector('h2');
           if (h && h.tagName === 'H2' && nomi.length) {
             var q = document.createElement('span'); q.className = 'quanti'; q.textContent = ' ' + nomi.length;
             h.appendChild(q);
