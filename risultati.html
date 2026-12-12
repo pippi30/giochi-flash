@@ -8,7 +8,11 @@
   <script src="qrcode.js"></script>
   <style>
     /* Pagina pensata per essere proiettata: tutto grande */
-    body { max-width: 1300px; font-size: 22px; margin-top: 24px; }
+    body { max-width: 1300px; font-size: 22px; margin: 0 auto; padding: 24px 16px 8px; box-sizing: border-box;
+           min-height: 100vh; display: flex; flex-direction: column; }
+    /* contenuto centrato in verticale, disclaimer in fondo */
+    main { margin: auto 0; }
+    body > hr { width: 100%; margin-left: 0; margin-right: 0; }
     .colonne { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
     @media (max-width: 900px) { .colonne { grid-template-columns: repeat(2, 1fr); } }
     h2 { font-size: 26px; margin: 0 0 8px; }
@@ -34,6 +38,7 @@
   <script src="squadre.js"></script>
 </head>
 <body>
+<main>
   <div class="annuncio">
     <p>ebbene sì... ecco i... GIOCHI FLASH!!!! oddio! un'occasione RARISSIMA per portare punti alla vostra squadra! le consegne si concludono DOMENICA ALLE ORE 10.29am, CET!!!!</p>
     <p>alle 10.30am LA GIURIA - pubblicamente - VISIONERÀ I VOSTRI LAVORI!! FOLLIA!</p>
@@ -161,6 +166,8 @@
     qr('qrDidascalia', 'didascalia.html');
     qr('qrFoto', 'foto.html');
   </script>
+
+</main>
 
   <hr>
   <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
