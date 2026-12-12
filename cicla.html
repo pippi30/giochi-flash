@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cicla barzellette - Giochi Flash</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 16px; text-align: center; }
+    .torna { text-align: left; }
+    .torna a { color: blue; }
+    #conta { color: #888; margin-top: 24px; }
+    #testo { font-size: 32px; white-space: pre-wrap; max-width: 900px; margin: 40px auto; line-height: 1.4; }
+    #nome { font-size: 24px; font-style: italic; min-height: 44px; margin-bottom: 32px; }
+    button { font-size: 20px; padding: 10px 20px; margin: 4px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <p class="torna"><a href="risultati.html">&larr; Risultati</a></p>
+
+  <div id="conta"></div>
+  <div id="testo">Carico...</div>
+  <div id="nome"></div>
+  <div>
+    <button id="prima">◀</button>
+    <button id="dopo">▶</button>
+  </div>
+
+  <script>
+    // Una barzelletta per volta, in ordine casuale. L'autore si vede premendo "Chi è?".
+    var lista = [], pos = 0;
+    var $ = function (id) { return document.getElementById(id); };
+
+    fetch('barzellette.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (dati) {
+        lista = Object.keys(dati).map(function (n) { return { nome: n, testo: dati[n] }; });
+        for (var i = lista.length - 1; i > 0; i--) {          // mescola
+          var j = Math.floor(Math.random() * (i + 1)), t = lista[i];
+          lista[i] = lista[j]; lista[j] = t;
+        }
+        if (!lista.length) { $('testo').textContent = 'Ancora nessuna barzelletta.'; return; }
+        mostra();
+      })
+      .catch(function () { $('testo').textContent = 'Non riesco a leggere barzellette.json.'; });
+
+    function mostra() {
+      var b = lista[pos];
+      $('conta').textContent = (pos + 1) + ' / ' + lista.length;
+      $('testo').textContent = b.testo;
+      $('nome').innerHTML = '<button id="chiE">Chi è?</button>';
+      $('chiE').onclick = function () { $('nome').textContent = '— ' + b.nome; };
+    }
+    function vai(d) {
+      if (!lista.length) return;
+      pos = (pos + d + lista.length) % lista.length;
+      mostra();
+    }
+
+    $('prima').onclick = function () { vai(-1); };
+    $('dopo').onclick = function () { vai(1); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); vai(1); }
+      if (e.key === 'ArrowLeft') vai(-1);
+    });
+  </script>
+</body>
+</html>
