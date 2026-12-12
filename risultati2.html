@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
   <style>
     .disegno { max-width: 260px; border: 1px solid #ccc; display: block; }
+    .media { max-width: 100%; max-height: 320px; display: block; background: #000; }
     #fotoDidascalia { max-width: 100%; max-height: 300px; display: block; margin-bottom: 12px; }
   </style>
   <script src="team.js"></script>
@@ -16,7 +17,7 @@
   <p><a href="index.html">&larr; Tutti i giochi</a></p>
   <h1>Risultati (admin)</h1>
 
-  <p><label><input type="checkbox" id="mostraTutte"> Mostra le risposte (barzellette, disegni, didascalie)</label></p>
+  <p><label><input type="checkbox" id="mostraTutte"> Mostra le risposte (barzellette, disegni, didascalie, foto e video)</label></p>
 
   <h2>Barzellette</h2>
   <p><a href="cicla.html?g=barzellette"><button>▶ Cicla barzellette</button></a></p>
@@ -34,8 +35,12 @@
   <img id="fotoDidascalia" alt="">
   <div id="didascalie">Carico...</div>
 
+  <h2>Foto e video</h2>
+  <p><a href="cicla.html?g=foto"><button>▶ Cicla foto e video</button></a></p>
+  <div id="foto">Carico...</div>
+
   <script>
-    // Risultati: barzellette.json, audio.json, disegni.json, didascalie.json  →  { "Nome": "testo o percorso" }
+    // Risultati: barzellette.json, audio.json, disegni.json, didascalie.json, foto.json  →  { "Nome": "testo o percorso" }
     function carica(file, idBox, mostra) {
       var box = document.getElementById(idBox);
       var dati = fetch(file, { cache: 'no-cache' })
@@ -101,6 +106,18 @@
       img.loading = 'lazy';
       img.src = percorso(p, 'Disegni');
       return nascondibile(img);
+    });
+
+    // Foto o video: si capisce dall'estensione del file
+    function eVideo(p) { return /\.(mp4|mov|webm|m4v|3gp|ogv)$/i.test(p); }
+    carica('foto.json', 'foto', function (p) {
+      p = percorso(p, 'Foto');
+      var el = document.createElement(eVideo(p) ? 'video' : 'img');
+      el.className = 'media';
+      el.src = p;
+      if (eVideo(p)) { el.controls = true; el.preload = 'metadata'; el.playsInline = true; }
+      else el.loading = 'lazy';
+      return nascondibile(el);
     });
 
     fetch('settimana.json', { cache: 'no-cache' })

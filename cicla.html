@@ -12,7 +12,8 @@
     #conta { color: #888; margin-top: 8px; }
     #foto { max-width: 90%; max-height: 45vh; display: block; margin: 16px auto 0; }
     #testo { font-size: 32px; white-space: pre-wrap; max-width: 900px; margin: 30px auto; line-height: 1.4; }
-    #testo img { max-width: 90%; max-height: 65vh; border: 2px solid #333; background: #fff; }
+    #testo img, #testo video { max-width: 90%; max-height: 65vh; border: 2px solid #333; background: #fff; }
+    #testo video { background: #000; }
     #nome { font-size: 24px; font-style: italic; min-height: 44px; margin-bottom: 24px; }
     button { font-size: 20px; padding: 10px 20px; margin: 4px; cursor: pointer; }
     .nascosto { display: none !important; }
@@ -41,7 +42,8 @@
     var GIOCHI = {
       barzellette: { titolo: 'Barzellette', file: 'barzellette.json', tipo: 'testo' },
       disegni:     { titolo: 'Disegni',     file: 'disegni.json',     tipo: 'immagine', cartella: 'Disegni' },
-      didascalie:  { titolo: 'Didascalie',  file: 'didascalie.json',  tipo: 'testo', foto: true }
+      didascalie:  { titolo: 'Didascalie',  file: 'didascalie.json',  tipo: 'testo', foto: true },
+      foto:        { titolo: 'Foto e video', file: 'foto.json',       tipo: 'immagine', cartella: 'Foto' }
     };
     var g = GIOCHI[new URLSearchParams(location.search).get('g')] || GIOCHI.barzellette;
     var lista = [], pos = 0;
@@ -77,8 +79,10 @@
       if (g.tipo === 'immagine') {
         var p = r.valore.indexOf('/') < 0 ? g.cartella + '/' + r.valore : r.valore;
         $('testo').innerHTML = '';
-        var img = document.createElement('img');
+        var video = /\.(mp4|mov|webm|m4v|3gp|ogv)$/i.test(p);
+        var img = document.createElement(video ? 'video' : 'img');
         img.src = p;
+        if (video) { img.controls = true; img.autoplay = true; img.playsInline = true; }
         $('testo').appendChild(img);
       } else {
         $('testo').textContent = r.valore;

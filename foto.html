@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foto o video - Giochi Flash</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="team.js"></script>
+  <script src="invio.js"></script>
+  <style>
+    .scegli { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .scegli label { display: block; text-align: center; border: 2px dashed #888; border-radius: 10px; padding: 16px 8px; cursor: pointer; background: #fafafa; }
+    .scegli input { display: none; }
+    #anteprima img, #anteprima video { width: 100%; max-height: 60vh; object-fit: contain; display: block; background: #000; margin-top: 12px; }
+    #info { color: #555; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">&larr; Tutti i giochi</a></p>
+  <h1>Foto o video</h1>
+  <p>Manda una foto o un video:</p>
+  <p id="tema" style="font-size: 26px; font-weight: bold;">...</p>
+  <p class="premio">Domenica, la miglior foto o video verrà premiato di 3 punti.</p>
+
+  <p><label>Il tuo nome<br><input id="nome"></label></p>
+
+  <p style="margin-bottom:4px">La tua foto o il tuo video</p>
+  <div class="scegli">
+    <label>📷 Scatta / registra<input type="file" id="camera" accept="image/*,video/*" capture="environment"></label>
+    <label>🖼️ Dalla galleria<input type="file" id="galleria" accept="image/*,video/*"></label>
+  </div>
+  <p id="info">Video: massimo 9 MB (circa 15–20 secondi). Le foto vengono ridotte da sole.</p>
+  <div id="anteprima"></div>
+
+  <p><button id="manda" disabled>Manda</button></p>
+  <p id="msg"></p>
+
+  <script>
+    var MAX_VIDEO = 9 * 1024 * 1024;   // FormSubmit accetta circa 10 MB in tutto per email
+    var LATO_FOTO = 1600;              // lato lungo massimo delle foto (px)
+    var $ = function (id) { return document.getElementById(id); };
+    var scelto = null; // { file, tipo: 'foto'|'video' }
+
+    fetch('settimana.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); })
+      .then(function (s) { $('tema').textContent = s.foto || '(tema libero)'; })
+      .catch(function () { $('tema').textContent = '(tema libero)'; });
+
+    $('camera').onchange = $('galleria').onchange = function () {
+      if (this.files[0]) prepara(this.files[0]);
+      this.value = '';
+    };
+
+    async function prepara(file) {
+      scelto = null;
+      $('manda').disabled = true;
+      $('anteprima').innerHTML = '';
+      $('msg').className = ''; $('msg').textContent = '';
+
+      if (file.type.indexOf('video/') === 0) {
+        if (file.size > MAX_VIDEO) {
+          $('msg').textContent = '❌ Il video è troppo grande (' + mb(file.size) + ', massimo 9 MB). Accorcialo o registralo a qualità più bassa.';
+          return;
+        }
+        var v = document.createElement('video');
+        v.controls = true; v.playsInline = true;
+        v.src = URL.createObjectURL(file);
+        $('anteprima').appendChild(v);
+        scelto = { file: file, tipo: 'video' };
+        $('info').textContent = 'Video: ' + mb(file.size);
+      } else if (file.type.indexOf('image/') === 0 || /\.(heic|heif)$/i.test(file.name)) {
+        $('msg').textContent = 'Preparo la foto...';
+        var ridotta = await riduciFoto(file);
+        $('msg').textContent = '';
+        if (!ridotta) {
+          if (file.size > MAX_VIDEO) { $('msg').textContent = '❌ Non riesco a leggere questa foto. Prova con uno screenshot o un\'altra foto.'; return; }
+          ridotta = file; // formato non leggibile dal browser: la mando com'è
+        }
+        var img = document.createElement('img');
+        img.src = URL.createObjectURL(ridotta);
+        $('anteprima').appendChild(img);
+        scelto = { file: ridotta, tipo: 'foto' };
+        $('info').textContent = 'Foto: ' + mb(ridotta.size);
+      } else {
+        $('msg').textContent = '❌ Puoi mandare solo foto o video.';
+        return;
+      }
+      $('manda').disabled = false;
+    }
+
+    // Ridimensiona e converte in JPEG (anche le foto da 5-10 MB diventano ~0,5 MB)
+    async function riduciFoto(file) {
+      try {
+        var bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        var k = Math.min(1, LATO_FOTO / Math.max(bmp.width, bmp.height));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+        cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+        var blob = await new Promise(function (ok) { cv.toBlob(ok, 'image/jpeg', 0.85); });
+        return blob ? new File([blob], 'foto.jpg', { type: 'image/jpeg' }) : null;
+      } catch (e) { return null; }
+    }
+
+    function mb(n) { return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB'; }
+
+    $('manda').onclick = async function () {
+      if (!scelto) return;
+      if (!teamScelto()) return;
+      var nome = $('nome').value.trim() || 'Anonimo';
+      var est = scelto.tipo === 'foto' ? 'jpg' : ((scelto.file.name.match(/\.(\w+)$/) || [, 'mp4'])[1].toLowerCase());
+      var file = new File([scelto.file], scelto.tipo + '_' + nome.replace(/[^\w-]+/g, '_') + '.' + est, { type: scelto.file.type });
+      var bottone = this;
+      bottone.disabled = true;
+      $('msg').className = '';
+      $('msg').textContent = '⏳ Invio... ' + (scelto.tipo === 'video' ? 'un video può metterci un po\'' : 'può volerci qualche secondo') + ', non chiudere la pagina.';
+      try {
+        await inviaPerEmail(file, (scelto.tipo === 'foto' ? 'Foto' : 'Video') + ' di ' + nome, nome);
+        $('msg').className = 'ok';
+        $('msg').textContent = '✅ Inviato! Domenica si vota.';
+      } catch (e) {
+        $('msg').textContent = '❌ Invio non riuscito, riprova.';
+        bottone.disabled = false;
+      }
+    };
+  </script>
+
+  <hr>
+  <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
+  Le risposte vengono inoltrate da <a href="https://formsubmit.co">FormSubmit</a> (non le conserva) e arrivano
+  solo nella casella email degli organizzatori, su Proton. Il sito è ospitato su GitHub Pages.</p>
+</body>
+</html>

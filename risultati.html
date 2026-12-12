@@ -9,19 +9,27 @@
   <style>
     /* Pagina pensata per essere proiettata: tutto grande */
     body { max-width: 1300px; font-size: 22px; margin-top: 24px; }
-    .colonne { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+    .colonne { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
     @media (max-width: 900px) { .colonne { grid-template-columns: repeat(2, 1fr); } }
-    h2 { font-size: 30px; margin: 0 0 12px; }
-    .risposta p { margin: 6px 0; }
-    .qr-riga { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; margin: 40px 0 20px; text-align: center; }
-    .qr-box { font-size: 24px; font-weight: bold; }
+    h2 { font-size: 26px; margin: 0 0 8px; }
+    h2 .quanti { font-size: 18px; color: #888; font-weight: normal; }
+    /* Nomi compatti: "pillole" colorate col colore del team, una accanto all'altra */
+    .nomi { display: flex; flex-wrap: wrap; gap: 4px; }
+    .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 17px; line-height: 1.5;
+            border: 2px solid #999; background: #f4f4f4; white-space: nowrap; font-weight: 600; }
+    .legenda { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; font-size: 18px; margin-bottom: 18px; }
+    .legenda span { white-space: nowrap; }
+    .qr-riga { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin: 40px 0 20px; text-align: center; }
+    .qr-box { font-size: 20px; font-weight: bold; }
+    @media (max-width: 900px) { .qr-riga { grid-template-columns: repeat(2, 1fr); } }
     .qr { background: #fff; padding: 16px; display: inline-block; margin-top: 12px; }
-    .qr svg { width: 220px; height: 220px; display: block; }
+    .qr svg { width: 180px; height: 180px; display: block; }
   </style>
   <script src="team.js"></script>
   <script src="squadre.js"></script>
 </head>
 <body>
+  <div class="legenda" id="legenda"></div>
   <div class="colonne">
     <div>
       <h2>Barzellette</h2>
@@ -39,17 +47,22 @@
       <h2>Didascalie</h2>
       <div id="didascalie">Carico...</div>
     </div>
+    <div>
+      <h2>Foto e video</h2>
+      <div id="foto">Carico...</div>
+    </div>
   </div>
 
   <div class="qr-riga">
-    <div class="qr-box">😂 Manda una barzelletta<br><div class="qr" id="qrBarzelletta"></div></div>
-    <div class="qr-box">🎤 Fai un freestyle<br><div class="qr" id="qrFreestyle"></div></div>
+    <div class="qr-box">😂 Barzelletta<br><div class="qr" id="qrBarzelletta"></div></div>
+    <div class="qr-box">🎤 Freestyle<br><div class="qr" id="qrFreestyle"></div></div>
     <div class="qr-box">🎨 Disegno<br><div class="qr" id="qrDisegno"></div></div>
     <div class="qr-box">🖼️ Didascalia<br><div class="qr" id="qrDidascalia"></div></div>
+    <div class="qr-box">📷 Foto o video<br><div class="qr" id="qrFoto"></div></div>
   </div>
 
   <script>
-    // Mostra solo i nomi di chi ha partecipato, letti da barzellette.json, audio.json, disegni.json, didascalie.json
+    // Mostra solo i nomi di chi ha partecipato, letti da barzellette.json, audio.json, disegni.json, didascalie.json, foto.json
     function carica(file, idBox) {
       var box = document.getElementById(idBox);
       var dati = fetch(file, { cache: 'no-cache' })
@@ -58,17 +71,29 @@
         .then(function (tutto) {
           var dati = tutto[0], squadre = tutto[1];
           box.textContent = '';
+          box.className = 'nomi';
           var nomi = Object.keys(dati);
+          var h = box.previousElementSibling;
+          if (h && h.tagName === 'H2' && nomi.length) {
+            var q = document.createElement('span'); q.className = 'quanti'; q.textContent = ' ' + nomi.length;
+            h.appendChild(q);
+          }
           if (!nomi.length) { box.textContent = 'Ancora niente.'; return; }
           nomi.forEach(function (nome) {
-            // Pagina pubblica: solo i nomi di chi ha partecipato
-            var div = document.createElement('div');
-            div.className = 'risposta';
-            var b = document.createElement('p');
-            scriviNome(b, nome, squadre);
-            if (b.dataset.colore) div.style.borderLeftColor = b.dataset.colore;
-            div.appendChild(b);
-            box.appendChild(div);
+            // Pagina pubblica: solo il nome, il team si capisce dal colore
+            var completo = nomeConTeam(nome, squadre);
+            var m = completo.match(/^(.*?)\s*\((.+)\)\s*$/);
+            var pill = document.createElement('span');
+            pill.className = 'pill';
+            pill.textContent = m ? m[1] : completo;
+            if (m) {
+              var col = coloreTeam(m[2].trim());
+              pill.style.borderColor = col;
+              pill.style.background = col;
+              pill.style.color = '#fff';
+              pill.title = m[2];
+            }
+            box.appendChild(pill);
           });
         })
         .catch(function (e) {
@@ -76,10 +101,19 @@
         });
     }
 
+    // Legenda dei colori dei team
+    TEAM.forEach(function (tm) {
+      var s = document.createElement('span');
+      s.appendChild(pallino(tm.nome));
+      s.appendChild(document.createTextNode(' ' + tm.nome));
+      document.getElementById('legenda').appendChild(s);
+    });
+
     carica('barzellette.json', 'barzellette');
     carica('audio.json', 'audio');
     carica('disegni.json', 'disegni');
     carica('didascalie.json', 'didascalie');
+    carica('foto.json', 'foto');
 
     // QR verso le pagine dei giochi (l'indirizzo si calcola da quello di questa pagina)
     var base = location.href.split(/[?#]/)[0].replace(/[^\/]*$/, '');
@@ -95,6 +129,7 @@
     qr('qrFreestyle', 'freestyle.html');
     qr('qrDisegno', 'disegno.html');
     qr('qrDidascalia', 'didascalia.html');
+    qr('qrFoto', 'foto.html');
   </script>
 
   <hr>

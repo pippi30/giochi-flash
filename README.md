@@ -19,6 +19,7 @@ Le risposte arrivano a ciceri.luca@proton.me tramite FormSubmit (gratis): barzel
 | Freestyle | freestyle.html | 5 | .mp3 |
 | Disegno | disegno.html | 3 | .png |
 | Didascalia | didascalia.html | 2 | .txt |
+| Foto o video | foto.html | 3 | .jpg (ridotta) o video (max 9 MB) |
 
 I punti si cambiano nel testo di ogni pagina (e in index.html).
 
@@ -26,11 +27,13 @@ I punti si cambiano nel testo di ogni pagina (e in index.html).
 ```json
 {
   "disegno": "un gatto in vacanza",
-  "didascalia": "Didascalia/foto.jpg"
+  "didascalia": "Didascalia/foto.jpg",
+  "foto": "il tuo panorama dalla finestra"
 }
 ```
 - `disegno`: il tema del disegno.
 - `didascalia`: la foto da commentare (mettila nella cartella `Didascalia/`).
+- `foto`: il tema di Foto o video (se lo togli: tema libero).
 
 ## Team
 Chi gioca sceglie il team sotto il nome (Sbirra+Panettone, Sbirra+Pandoro, Chill+Panettone, Chill+Pandoro).
@@ -49,15 +52,16 @@ Quattro file JSON, tutti nel formato `{ "Nome": "..." }`:
 - `audio.json` → `Musiche/freestyle_Nome.mp3` (mp3 nella cartella `Musiche/`)
 - `disegni.json` → `Disegni/disegno_Nome.png` (png nella cartella `Disegni/`)
 - `didascalie.json` → testo della didascalia
+- `foto.json` → `Foto/foto_Nome.jpg` o `Foto/video_Nome.mp4` (file nella cartella `Foto/`)
 
 Se scrivi solo il nome del file, la cartella giusta viene aggiunta da sola.
 Ogni nome una volta sola per file; virgola dopo ogni riga tranne l'ultima; a capo come `
 `.
 
 Pagine:
-- `risultati.html` (pubblica, da proiettare): solo i nomi + QR dei quattro giochi.
+- `risultati.html` (pubblica, da proiettare): solo i nomi + QR dei cinque giochi.
 - `risultati2.html` (admin, non linkata): toggle per mostrare le risposte, player dei freestyle, pulsanti "Cicla".
-- `cicla.html?g=barzellette` / `?g=disegni` / `?g=didascalie`: una risposta per volta, autore nascosto finché non premi "Chi è?".
+- `cicla.html?g=barzellette` / `?g=disegni` / `?g=didascalie` / `?g=foto`: una risposta per volta, autore nascosto finché non premi "Chi è?".
 
 ## Immagini in home
 Metti le foto nella cartella `Immagini/` (jpg, png, gif, webp): la home le fa girare in cima, una ogni 3 secondi.
