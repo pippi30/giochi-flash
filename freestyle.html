@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freestyle - Giochi Flash</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="invio.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+</head>
+<body>
+  <p><a href="index.html">&larr; Tutti i giochi</a></p>
+  <h1>Freestyle</h1>
+  <p>Fai un freestyle su questa base. Hai 1 minuto.</p>
+  <p class="premio">Domenica, il miglior freestyle verrà premiato di 5 punti.</p>
+
+  <p><label>Il tuo nome<br><input id="nome"></label></p>
+
+  <div id="timer">1:00</div>
+  <button id="via">Via! (parte base + microfono)</button>
+  <button id="stop" class="nascosto">Stop</button>
+  <p id="stato"></p>
+
+  <div id="risultato" class="nascosto">
+    <h2>Il tuo freestyle</h2>
+    <audio id="player" controls></audio><br>
+    <button id="condividi">Manda</button>
+    <button id="rifai">Rifai</button>
+    <p id="msgInvio"></p>
+  </div>
+
+  <script>
+    var DURATA = 60;          // secondi
+    var FILE_BASE = 'base.mp3'; // metti qui la tua base; se manca ne genera una
+    var ctx, micStream, recorder, chunks, fine, tick, beatNodes = [];
+    var blob, nomeFile;
+
+    var $ = function (id) { return document.getElementById(id); };
+
+    $('via').onclick = inizia;
+    $('stop').onclick = ferma;
+    $('rifai').onclick = function () { $('risultato').className = 'nascosto'; $('timer').textContent = '1:00'; };
+
+    async function inizia() {
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        $('stato').textContent = 'Serve il permesso del microfono.';
+        return;
+      }
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      await ctx.resume();
+
+      // Mix: base + voce finiscono nella registrazione; solo la base esce dalle casse
+      var mix = ctx.createMediaStreamDestination();
+      var beatGain = ctx.createGain();
+      beatGain.gain.value = 0.6;
+      beatGain.connect(ctx.destination);
+      beatGain.connect(mix);
+      ctx.createMediaStreamSource(micStream).connect(mix);
+
+      $('stato').textContent = 'Carico la base...';
+      var start = ctx.currentTime + 0.2;
+      try {
+        var r = await fetch(FILE_BASE);
+        if (!r.ok) throw 0;
+        var buf = await ctx.decodeAudioData(await r.arrayBuffer());
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(beatGain);
+        src.start(start);
+        src.stop(start + DURATA);
+        beatNodes.push(src);
+      } catch (e) {
+        baseSintetica(beatGain, start);
+      }
+
+      chunks = [];
+      recorder = new MediaRecorder(mix.stream);
+      recorder.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+      recorder.onstop = mostraRisultato;
+      recorder.start();
+
+      $('via').className = 'nascosto';
+      $('stop').className = '';
+      $('risultato').className = 'nascosto';
+      $('stato').textContent = '🔴 Registrazione in corso...';
+
+      fine = Date.now() + DURATA * 1000;
+      tick = setInterval(function () {
+        var s = Math.max(0, Math.ceil((fine - Date.now()) / 1000));
+        $('timer').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        if (s === 0) ferma();
+      }, 200);
+    }
+
+    function ferma() {
+      clearInterval(tick);
+      beatNodes.forEach(function (n) { try { n.stop(); } catch (e) {} });
+      beatNodes = [];
+      if (recorder && recorder.state === 'recording') recorder.stop();
+      if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+      $('stop').className = 'nascosto';
+      $('via').className = '';
+      $('stato').textContent = '';
+    }
+
+    function mostraRisultato() {
+      blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+      $('player').src = URL.createObjectURL(blob);
+      $('risultato').className = '';
+      $('condividi').disabled = false;
+      $('msgInvio').textContent = '';
+      if (ctx) ctx.close();
+    }
+
+    $('condividi').onclick = async function () {
+      var nome = $('nome').value.trim() || 'Anonimo';
+      this.disabled = true;
+      $('msgInvio').textContent = 'Converto in mp3...';
+      try {
+        var mp3 = await inMp3(blob);
+        var file = new File([mp3], 'freestyle_' + nome.replace(/[^\w-]+/g, '_') + '.mp3', { type: 'audio/mpeg' });
+        $('msgInvio').textContent = 'Invio...';
+        inviaPerEmail(file, 'Freestyle di ' + nome, nome);
+      } catch (e) {
+        $('msgInvio').textContent = 'Errore nella conversione, riprova.';
+        this.disabled = false;
+      }
+    };
+
+    // Converte la registrazione in mp3 mono 96 kbps (~700 KB al minuto)
+    async function inMp3(b) {
+      var dc = new (window.AudioContext || window.webkitAudioContext)();
+      var audio = await dc.decodeAudioData(await b.arrayBuffer());
+      dc.close();
+      var L = audio.getChannelData(0);
+      var R = audio.numberOfChannels > 1 ? audio.getChannelData(1) : L;
+      var pcm = new Int16Array(L.length);
+      for (var i = 0; i < L.length; i++) {
+        var v = Math.max(-1, Math.min(1, (L[i] + R[i]) / 2));
+        pcm[i] = v * 32767;
+      }
+      var enc = new lamejs.Mp3Encoder(1, audio.sampleRate, 96);
+      var parti = [];
+      for (var j = 0; j < pcm.length; j += 1152) {
+        var out = enc.encodeBuffer(pcm.subarray(j, j + 1152));
+        if (out.length) parti.push(new Uint8Array(out));
+      }
+      var last = enc.flush();
+      if (last.length) parti.push(new Uint8Array(last));
+      return new Blob(parti, { type: 'audio/mpeg' });
+    }
+
+    // ---- Base boom-bap generata (usata se base.mp3 non c'è) ----
+    function baseSintetica(out, t0) {
+      var bpm = 90, step = 60 / bpm / 4;
+      var kick  = [1,0,0,0, 0,0,0,1, 1,0,1,0, 0,0,0,0];
+      var snare = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
+      var noise = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+      var d = noise.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+      var passi = Math.floor(DURATA / step);
+      for (var p = 0; p < passi; p++) {
+        var t = t0 + p * step, k = p % 16;
+        if (kick[k]) suonaKick(out, t);
+        if (snare[k]) suonaRumore(out, t, noise, 1500, 0.18, 0.8);
+        if (k % 2 === 0) suonaRumore(out, t, noise, 7000, 0.04, 0.25);
+      }
+      // linea di basso semplice
+      var note = [55, 55, 49, 41.2];
+      for (var b = 0; b * 16 < passi; b++) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), tb = t0 + b * 16 * step;
+        o.type = 'triangle';
+        o.frequency.value = note[b % 4];
+        g.gain.setValueAtTime(0.35, tb);
+        g.gain.exponentialRampToValueAtTime(0.001, tb + 16 * step);
+        o.connect(g).connect(out);
+        o.start(tb); o.stop(tb + 16 * step);
+        beatNodes.push(o);
+      }
+    }
+
+    function suonaKick(out, t) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+      g.gain.setValueAtTime(1, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+      o.connect(g).connect(out);
+      o.start(t); o.stop(t + 0.4);
+      beatNodes.push(o);
+    }
+
+    function suonaRumore(out, t, buf, freq, dur, vol) {
+      var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = buf;
+      f.type = 'highpass'; f.frequency.value = freq;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      s.connect(f).connect(g).connect(out);
+      s.start(t); s.stop(t + dur);
+      beatNodes.push(s);
+    }
+  </script>
+  <hr>
+  <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
+  Le risposte vengono inoltrate da <a href="https://formsubmit.co">FormSubmit</a> (non le conserva) e arrivano
+  solo nella casella email degli organizzatori, su Proton. Il sito è ospitato su GitHub Pages.</p>
+</body>
+</html>

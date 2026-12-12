@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barzelletta - Giochi Flash</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="invio.js"></script>
+</head>
+<body>
+  <p><a href="index.html">&larr; Tutti i giochi</a></p>
+  <h1>Barzelletta</h1>
+  <p>Manda una barzelletta.</p>
+  <p class="premio">Domenica, la miglior barzelletta verrà premiata di 2 punti.</p>
+
+  <p><label>Il tuo nome<br><input id="nome"></label></p>
+  <p><label>La barzelletta<br><textarea id="testo"></textarea></label></p>
+
+  <button id="manda">Manda</button>
+  <p id="msg"></p>
+
+  <script>
+    document.getElementById('manda').onclick = function () {
+      var nome = document.getElementById('nome').value.trim() || 'Anonimo';
+      var testo = document.getElementById('testo').value.trim();
+      if (!testo) { alert('Scrivi prima la barzelletta!'); return; }
+
+      var contenuto = 'Barzelletta di ' + nome + '\n\n' + testo + '\n';
+      var nomeFile = 'barzelletta_' + nome.replace(/[^\w-]+/g, '_') + '.txt';
+      var file = new File([contenuto], nomeFile, { type: 'text/plain' });
+
+      this.disabled = true;
+      document.getElementById('msg').textContent = 'Invio...';
+      inviaPerEmail(file, 'Barzelletta di ' + nome, nome);
+    };
+  </script>
+  <hr>
+  <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
+  Le risposte vengono inoltrate da <a href="https://formsubmit.co">FormSubmit</a> (non le conserva) e arrivano
+  solo nella casella email degli organizzatori, su Proton. Il sito è ospitato su GitHub Pages.</p>
+</body>
+</html>

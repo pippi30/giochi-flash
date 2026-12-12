@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risultati - Giochi Flash</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p><a href="index.html">&larr; Tutti i giochi</a></p>
+  <h1>Risultati</h1>
+
+  <!--
+    COME AGGIUNGERE UNA SETTIMANA
+    Copia un blocco <section> e incollalo SOPRA gli altri (così il più recente sta in cima).
+    - Barzelletta: copia un <div class="risposta"> e cambia nome e testo.
+    - Freestyle: metti l'mp3 nella cartella Risposte/ e scrivi il nome del file in src="...".
+    - Il vincitore: aggiungi 🏆 vicino al nome.
+  -->
+
+  <section>
+    <h2>Settimana del 14 dicembre 2026</h2>
+
+    <h3>Barzellette</h3>
+    <div class="risposta">
+      <p><b>🏆 Nome</b> (+2 punti)</p>
+      <p class="testo">Scrivi qui la barzelletta.</p>
+    </div>
+    <div class="risposta">
+      <p><b>Altro nome</b></p>
+      <p class="testo">Un'altra barzelletta.</p>
+    </div>
+
+    <h3>Freestyle</h3>
+    <div class="risposta">
+      <p><b>🏆 Nome</b> (+5 punti)</p>
+      <audio controls src="Risposte/freestyle_Nome.mp3"></audio>
+    </div>
+  </section>
+
+  <hr>
+  <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
+  Le risposte vengono inoltrate da <a href="https://formsubmit.co">FormSubmit</a> (non le conserva) e arrivano
+  solo nella casella email degli organizzatori, su Proton. Quelle pubblicate qui le sceglie l'organizzatore.
+  Il sito è ospitato su GitHub Pages.</p>
+</body>
+</html>

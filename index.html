@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giochi Flash</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <img id="slide" class="nascosto" alt="">
+
+  <script>
+    // Le immagini stanno nella cartella Immagini/.
+    // Su GitHub Pages la pagina le trova da sola. In alternativa scrivi qui i nomi dei file:
+    var IMMAGINI = [ /* 'foto1.jpg', 'foto2.png' */ ];
+    var CARTELLA = 'Immagini/';
+    var OGNI = 3000; // millisecondi tra un'immagine e l'altra
+
+    async function trovaImmagini() {
+      if (IMMAGINI.length) return IMMAGINI;
+      // es. mario.github.io/giochi-flash -> utente "mario", repo "giochi-flash"
+      var host = location.hostname;
+      if (!host.endsWith('.github.io')) return [];
+      var utente = host.split('.')[0];
+      var parti = location.pathname.split('/').filter(Boolean);
+      var repo = parti.length && !parti[0].endsWith('.html') ? parti[0] : host;
+      var r = await fetch('https://api.github.com/repos/' + utente + '/' + repo + '/contents/' + CARTELLA);
+      if (!r.ok) return [];
+      return (await r.json())
+        .filter(function (f) { return /\.(jpe?g|png|gif|webp|avif)$/i.test(f.name); })
+        .map(function (f) { return f.name; });
+    }
+
+    trovaImmagini().then(function (lista) {
+      if (!lista.length) return;
+      var img = document.getElementById('slide'), i = 0;
+      img.src = CARTELLA + lista[0];
+      img.className = '';
+      setInterval(function () {
+        i = (i + 1) % lista.length;
+        img.src = CARTELLA + lista[i];
+      }, OGNI);
+    }).catch(function () {});
+  </script>
+
+  <h1>Giochi Flash</h1>
+  <p>Giochi al volo. Domenica si premiano i migliori.</p>
+
+  <ul>
+    <li><a href="barzelletta.html">Barzelletta</a> (2 punti)</li>
+    <li><a href="freestyle.html">Freestyle</a> (5 punti)</li>
+    <!-- Nuovo gioco: copia una pagina, rinominala e aggiungi qui il link -->
+  </ul>
+  <p><a href="risultati.html">🏆 Risultati</a> delle settimane passate</p>
+  <hr>
+  <p class="disclaimer">🔒 <b>Privacy:</b> niente Google, niente cookie, niente tracciamento, niente pubblicità.
+  Le risposte vengono inoltrate da <a href="https://formsubmit.co">FormSubmit</a> (non le conserva) e arrivano
+  solo nella casella email degli organizzatori, su Proton. Il sito è ospitato su GitHub Pages.</p>
+</body>
+</html>
