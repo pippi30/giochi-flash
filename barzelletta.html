@@ -29,9 +29,14 @@
       var nomeFile = 'barzelletta_' + nome.replace(/[^\w-]+/g, '_') + '.txt';
       var file = new File([contenuto], nomeFile, { type: 'text/plain' });
 
-      this.disabled = true;
-      document.getElementById('msg').textContent = 'Invio...';
-      inviaPerEmail(file, 'Barzelletta di ' + nome, nome);
+      var msg = document.getElementById('msg');
+      inviaPerEmail(file, 'Barzelletta di ' + nome, nome).catch(function () {
+        msg.className = '';
+        msg.textContent = '❌ Invio non riuscito, controlla la connessione e riprova.';
+      });
+      msg.className = 'ok';
+      msg.textContent = '✅ Inviata! Domenica si vota.';
+      document.getElementById('testo').value = '';
     };
   </script>
   <hr>

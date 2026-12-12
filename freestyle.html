@@ -111,7 +111,7 @@
       $('player').src = URL.createObjectURL(blob);
       $('risultato').className = '';
       $('condividi').disabled = false;
-      $('msgInvio').textContent = '';
+      $('msgInvio').textContent = ''; $('msgInvio').className = '';
       if (ctx) ctx.close();
     }
 
@@ -122,10 +122,12 @@
       try {
         var mp3 = await inMp3(blob);
         var file = new File([mp3], 'freestyle_' + nome.replace(/[^\w-]+/g, '_') + '.mp3', { type: 'audio/mpeg' });
-        $('msgInvio').textContent = 'Invio...';
-        inviaPerEmail(file, 'Freestyle di ' + nome, nome);
+        $('msgInvio').textContent = '⏳ Invio... può volerci qualche secondo, non chiudere la pagina.';
+        await inviaPerEmail(file, 'Freestyle di ' + nome, nome);
+        $('msgInvio').className = 'ok';
+        $('msgInvio').textContent = '✅ Inviato! Domenica si vota.';
       } catch (e) {
-        $('msgInvio').textContent = 'Errore nella conversione, riprova.';
+        $('msgInvio').textContent = '❌ Invio non riuscito, riprova.';
         this.disabled = false;
       }
     };

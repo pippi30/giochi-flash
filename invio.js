@@ -1,44 +1,21 @@
 // Invio risposte via email con FormSubmit (https://formsubmit.co)
 var EMAIL = 'ciceri.matteo@proton.me';
 
-// Manda un file come allegato email. Dopo l'invio si torna alla pagina con ?inviato=1
+// Manda un file come allegato email, in sottofondo (la pagina resta dov'è).
+// FormSubmit può metterci anche 20 secondi: per i file piccoli la richiesta
+// continua anche se si chiude la pagina (keepalive), per gli mp3 bisogna aspettare.
 function inviaPerEmail(file, oggetto, nome) {
-  var form = document.createElement('form');
-  form.method = 'POST';
-  form.enctype = 'multipart/form-data';
-  form.action = 'https://formsubmit.co/' + EMAIL;
-  form.style.display = 'none';
+  var dati = new FormData();
+  dati.append('_subject', oggetto);
+  dati.append('_captcha', 'false');
+  dati.append('_template', 'table');
+  dati.append('nome', nome);
+  dati.append('allegato', file, file.name);
 
-  var campi = {
-    _subject: oggetto,
-    _captcha: 'false',
-    _template: 'table',
-    _next: location.href.split('?')[0] + '?inviato=1',
-    nome: nome
-  };
-  for (var k in campi) {
-    var i = document.createElement('input');
-    i.type = 'hidden'; i.name = k; i.value = campi[k];
-    form.appendChild(i);
-  }
-
-  var f = document.createElement('input');
-  f.type = 'file'; f.name = 'allegato';
-  var dt = new DataTransfer();
-  dt.items.add(file);
-  f.files = dt.files;
-  form.appendChild(f);
-
-  document.body.appendChild(form);
-  form.submit();
-}
-
-// Messaggio di conferma dopo il ritorno da FormSubmit
-if (location.search.indexOf('inviato=1') >= 0) {
-  document.addEventListener('DOMContentLoaded', function () {
-    var p = document.createElement('p');
-    p.className = 'ok';
-    p.innerHTML = '✅ Inviato! Domenica si vota.';
-    document.querySelector('h1').after(p);
+  return fetch('https://formsubmit.co/' + EMAIL, {
+    method: 'POST',
+    body: dati,
+    mode: 'no-cors',
+    keepalive: file.size < 60000
   });
 }
