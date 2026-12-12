@@ -5,20 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Risultati - Giochi Flash</title>
   <link rel="stylesheet" href="style.css">
+  <script src="qrcode.js"></script>
+  <style>
+    /* Pagina pensata per essere proiettata: tutto grande */
+    body { max-width: 1100px; font-size: 22px; }
+    .colonne { display: flex; gap: 40px; flex-wrap: wrap; }
+    .colonne > div { flex: 1; min-width: 260px; }
+    h2 { font-size: 34px; margin-bottom: 12px; }
+    .risposta p { margin: 6px 0; }
+    .qr-riga { display: flex; justify-content: center; gap: 80px; flex-wrap: wrap; margin: 40px 0 20px; text-align: center; }
+    .qr-box { font-size: 28px; font-weight: bold; }
+    .qr { background: #fff; padding: 16px; display: inline-block; margin-top: 12px; }
+    .qr svg { width: 260px; height: 260px; display: block; }
+  </style>
 </head>
 <body>
-  <p><a href="index.html">&larr; Tutti i giochi</a></p>
-  <h1>Risultati</h1>
+  <div class="colonne">
+    <div>
+      <h2>Barzellette</h2>
+      <div id="barzellette">Carico...</div>
+    </div>
+    <div>
+      <h2>Freestyle</h2>
+      <div id="audio">Carico...</div>
+    </div>
+  </div>
 
-  <h2>Barzellette</h2>
-  <div id="barzellette">Carico...</div>
-
-  <h2>Freestyle</h2>
-  <div id="audio">Carico...</div>
+  <div class="qr-riga">
+    <div class="qr-box">😂 Manda una barzelletta<br><div class="qr" id="qrBarzelletta"></div></div>
+    <div class="qr-box">🎤 Fai un freestyle<br><div class="qr" id="qrFreestyle"></div></div>
+  </div>
 
   <script>
     // I risultati stanno in barzellette.json e audio.json:  { "Nome": "barzelletta" }  /  { "Nome": "Musiche/file.mp3" }
-    function carica(file, idBox, mostra) {
+    function carica(file, idBox) {
       var box = document.getElementById(idBox);
       fetch(file, { cache: 'no-cache' })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -27,13 +47,13 @@
           var nomi = Object.keys(dati);
           if (!nomi.length) { box.textContent = 'Ancora niente.'; return; }
           nomi.forEach(function (nome) {
+            // Pagina pubblica: solo i nomi di chi ha partecipato
             var div = document.createElement('div');
             div.className = 'risposta';
             var b = document.createElement('p');
             b.innerHTML = '<b></b>';
             b.firstChild.textContent = nome;
             div.appendChild(b);
-            div.appendChild(mostra(dati[nome]));
             box.appendChild(div);
           });
         })
@@ -42,15 +62,21 @@
         });
     }
 
-    // Pagina pubblica: solo i nomi di chi ha partecipato, il testo non si mostra
-    carica('barzellette.json', 'barzellette', function () {
-      return document.createDocumentFragment();
-    });
+    carica('barzellette.json', 'barzellette');
+    carica('audio.json', 'audio');
 
-    // Pagina pubblica: solo i nomi, niente player
-    carica('audio.json', 'audio', function () {
-      return document.createDocumentFragment();
-    });
+    // QR verso le pagine dei giochi (l'indirizzo si calcola da quello di questa pagina)
+    var base = location.href.split(/[?#]/)[0].replace(/[^\/]*$/, '');
+    function qr(id, pagina) {
+      var q = qrcode(0, 'M');
+      q.addData(base + pagina);
+      q.make();
+      var el = document.getElementById(id);
+      el.innerHTML = q.createSvgTag({ cellSize: 8, margin: 0 });
+      el.title = base + pagina;
+    }
+    qr('qrBarzelletta', 'barzelletta.html');
+    qr('qrFreestyle', 'freestyle.html');
   </script>
 
   <hr>
