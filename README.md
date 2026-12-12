@@ -32,6 +32,17 @@ I punti si cambiano nel testo di ogni pagina (e in index.html).
 - `disegno`: il tema del disegno lampo.
 - `didascalia`: la foto da commentare (mettila nella cartella `Didascalia/`).
 
+## Team
+Chi gioca sceglie il team sotto il nome (Sbirra+Panettone, Sbirra+Pandoro, Chill+Panettone, Chill+Pandoro).
+Il team compare nell'oggetto dell'email: "Barzelletta di Mario (Sbirra+Panettone)".
+La lista dei team si cambia in `invio.js` (`var TEAM = [...]`).
+
+Nei risultati il team si aggiunge da solo accanto al nome, leggendo `squadre.json` (da compilare una volta per persona):
+```json
+{ "Mario": "Sbirra+Panettone", "Luca": "Chill+Pandoro" }
+```
+In alternativa puoi scrivere direttamente `"Mario (Sbirra+Panettone)"` come nome nei JSON dei risultati.
+
 ## Risultati
 Quattro file JSON, tutti nel formato `{ "Nome": "..." }`:
 - `barzellette.json` → testo della barzelletta

@@ -18,6 +18,7 @@
     .qr { background: #fff; padding: 16px; display: inline-block; margin-top: 12px; }
     .qr svg { width: 220px; height: 220px; display: block; }
   </style>
+  <script src="squadre.js"></script>
 </head>
 <body>
   <div class="colonne">
@@ -50,9 +51,11 @@
     // Mostra solo i nomi di chi ha partecipato, letti da barzellette.json, audio.json, disegni.json, didascalie.json
     function carica(file, idBox) {
       var box = document.getElementById(idBox);
-      fetch(file, { cache: 'no-cache' })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (dati) {
+      var dati = fetch(file, { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      Promise.all([dati, SQUADRE])
+        .then(function (tutto) {
+          var dati = tutto[0], squadre = tutto[1];
           box.textContent = '';
           var nomi = Object.keys(dati);
           if (!nomi.length) { box.textContent = 'Ancora niente.'; return; }
@@ -61,8 +64,7 @@
             var div = document.createElement('div');
             div.className = 'risposta';
             var b = document.createElement('p');
-            b.innerHTML = '<b></b>';
-            b.firstChild.textContent = nome;
+            scriviNome(b, nome, squadre);
             div.appendChild(b);
             box.appendChild(div);
           });

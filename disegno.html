@@ -122,6 +122,7 @@
     };
 
     $('manda').onclick = function () {
+      if (!teamScelto()) return;
       var bottone = this;
       var nome = $('nome').value.trim() || 'Anonimo';
       bottone.disabled = true;

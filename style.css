@@ -19,3 +19,5 @@ button { font: inherit; padding: 8px 16px; margin: 4px 4px 4px 0; cursor: pointe
 .risposta { border-left: 3px solid #ccc; padding-left: 10px; margin-bottom: 12px; }
 .testo { white-space: pre-wrap; }
 input[type=checkbox] { width: auto; vertical-align: middle; }
+select { width: 100%; box-sizing: border-box; font: inherit; padding: 6px; }
+.team { font-weight: normal; color: #555; }

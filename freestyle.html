@@ -116,6 +116,7 @@
     }
 
     $('condividi').onclick = async function () {
+      if (!teamScelto()) return;
       var nome = $('nome').value.trim() || 'Anonimo';
       this.disabled = true;
       $('msgInvio').textContent = 'Converto in mp3...';

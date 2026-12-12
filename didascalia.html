@@ -40,11 +40,13 @@
       });
 
     document.getElementById('manda').onclick = function () {
+      var team = teamScelto();
+      if (!team) return;
       var nome = document.getElementById('nome').value.trim() || 'Anonimo';
       var testo = document.getElementById('testo').value.trim();
       if (!testo) { alert('Scrivi prima la didascalia!'); return; }
 
-      var contenuto = 'Didascalia di ' + nome + '\nFoto: ' + foto + '\n\n' + testo + '\n';
+      var contenuto = 'Didascalia di ' + nome + ' (' + team + ')\nFoto: ' + foto + '\n\n' + testo + '\n';
       var nomeFile = 'didascalia_' + nome.replace(/[^\w-]+/g, '_') + '.txt';
       var file = new File([contenuto], nomeFile, { type: 'text/plain' });
 

@@ -9,6 +9,7 @@
     .disegno { max-width: 260px; border: 1px solid #ccc; display: block; }
     #fotoDidascalia { max-width: 100%; max-height: 300px; display: block; margin-bottom: 12px; }
   </style>
+  <script src="squadre.js"></script>
 </head>
 <body>
   <p><a href="index.html">&larr; Tutti i giochi</a></p>
@@ -36,9 +37,11 @@
     // Risultati: barzellette.json, audio.json, disegni.json, didascalie.json  →  { "Nome": "testo o percorso" }
     function carica(file, idBox, mostra) {
       var box = document.getElementById(idBox);
-      fetch(file, { cache: 'no-cache' })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (dati) {
+      var dati = fetch(file, { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      Promise.all([dati, SQUADRE])
+        .then(function (tutto) {
+          var dati = tutto[0], squadre = tutto[1];
           box.textContent = '';
           var nomi = Object.keys(dati);
           if (!nomi.length) { box.textContent = 'Ancora niente.'; return; }
@@ -46,8 +49,7 @@
             var div = document.createElement('div');
             div.className = 'risposta';
             var b = document.createElement('p');
-            b.innerHTML = '<b></b>';
-            b.firstChild.textContent = nome;
+            scriviNome(b, nome, squadre);
             div.appendChild(b);
             div.appendChild(mostra(dati[nome]));
             box.appendChild(div);
